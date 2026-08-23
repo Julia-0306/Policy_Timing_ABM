@@ -1,0 +1,2 @@
+commodity,T,initialTrade,finalTrade,initialRisk,finalRisk,initialFitness,finalFitness,totalSwitches,localSwitches,globalSwitches
+palm_oil,20,743.937882760578,743.937882760578,84.4321394330299,84.4321394330299,8.07417434794122,118.732115066069,623,234,389

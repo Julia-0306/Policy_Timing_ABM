@@ -1,0 +1,2 @@
+commodity,T,firstPeriodReplacementRate,meanReplacementRateFirst5,meanReplacementRateLast5,finalPeriodReplacementRate,minReplacementRate,maxReplacementRate,totalSwitches,meanReplacementRate
+palm_oil,20,0.833333333333333,0.336,0.161333333333333,0.16,0.126666666666667,0.833333333333333,601,0.200333333333333

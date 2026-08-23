@@ -3,24 +3,24 @@ function nextState = update_trade_recovery( ...
     newlyCreatedLinks, ...
     recoveryHorizon)
 % UPDATE_TRADE_RECOVERY
-% Updates trade volumes of surviving replacement relationships that are
-% currently rebuilding toward their pre-switch trade volume.
+% Updates trade volumes of surviving replacement relationships toward
+% their market-potential-based target volume.
 %
 % One model period equals one year.
 %
 % -------------------------------------------------------------------------
-% LOCKED RECOVERY RULE
+% TRADE-VOLUME ADJUSTMENT RULE
 % -------------------------------------------------------------------------
 %
 % A replacement relationship begins with:
 %
 %   W_new,0
 %
-% and has target:
+% and has a market-potential-based target:
 %
-%   W_target = pre-switch trade volume.
+%   W_target
 %
-% If the relationship survives, trade recovers linearly:
+% If the relationship survives, trade adjusts linearly:
 %
 %   W(a)
 %       = W_new,0
@@ -30,28 +30,33 @@ function nextState = update_trade_recovery( ...
 % where:
 %
 %   a = age of replacement relationship in years
-%   H = recovery horizon in years
+%   H = adjustment horizon in years
+%
+% The adjustment can operate in either direction:
+%
+%   W_target > W_new,0
+%       -> trade volume grows
+%
+%   W_target < W_new,0
+%       -> trade volume declines
 %
 % Baseline:
 %
 %   H = 5
 %
-% Therefore full recovery occurs exactly after five surviving years.
+% The target is therefore reached after five surviving years.
 %
 % -------------------------------------------------------------------------
-% IMPORTANT TIMING CONVENTION
+% TIMING CONVENTION
 % -------------------------------------------------------------------------
 %
 % A link formed during the current t -> t+1 transition enters the new
-% network at age 0.
+% network at age zero.
 %
-% It must NOT immediately receive its age-1 recovery increment.
+% It does NOT immediately receive an age-1 adjustment.
 %
-% newlyCreatedLinks identifies those links so they are excluded from ageing
-% in the period in which they are formed.
-%
-% At the next annual transition, if they still survive, age increases from
-% 0 to 1 and they receive the first linear recovery step.
+% At the next annual transition, if it survives, its age increases from
+% zero to one and it receives its first adjustment step.
 
 nextState = state;
 
@@ -68,31 +73,33 @@ recoveryTargetWeight = state.recoveryTargetWeight;
 
 [N,~,C] = size(W);
 
-%% Create logical mask of links formed in the current transition
+%% Links created during current transition
 
-createdNow = false(N,N,C);
+createdNow = ...
+    false(N,N,C);
 
 for q = 1:numel(newlyCreatedLinks)
 
-    i = newlyCreatedLinks(q).i;
+    i = ...
+        newlyCreatedLinks(q).i;
 
-    k = newlyCreatedLinks(q).newPartner;
+    k = ...
+        newlyCreatedLinks(q).newPartner;
 
-    c = newlyCreatedLinks(q).commodity;
+    c = ...
+        newlyCreatedLinks(q).commodity;
 
     createdNow(i,k,c) = true;
 
 end
 
-%% Update all surviving recovering relationships
+%% Update surviving adjusting relationships
 
 for c = 1:C
 
     for i = 1:N
 
         for j = 1:N
-
-            %% Only active recovering links matter
 
             if ~A(i,j,c)
                 continue;
@@ -102,13 +109,13 @@ for c = 1:C
                 continue;
             end
 
-            %% A newly created link remains at age zero this period
+            %% Newly created relationship remains age zero
 
             if createdNow(i,j,c)
                 continue;
             end
 
-            %% Increase relationship age by one year
+            %% Increase relationship age
 
             recoveryAge(i,j,c) = ...
                 recoveryAge(i,j,c) + 1;
@@ -122,17 +129,19 @@ for c = 1:C
             targetWeight = ...
                 recoveryTargetWeight(i,j,c);
 
-            %% Linear recovery
+            %% Linear adjustment
 
             recoveryShare = ...
-                min(age ./ recoveryHorizon, 1);
+                min( ...
+                    age ./ recoveryHorizon, ...
+                    1);
 
             W(i,j,c) = ...
                 startWeight ...
                 + recoveryShare ...
                 .* (targetWeight - startWeight);
 
-            %% Full recovery reached
+            %% Target reached
 
             if age >= recoveryHorizon
 
@@ -155,7 +164,7 @@ W(W < 0) = 0;
 
 W(~isfinite(W)) = 0;
 
-%% Store updated recovery state
+%% Store updated state
 
 nextState.W = W;
 

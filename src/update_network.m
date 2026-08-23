@@ -14,30 +14,39 @@ function nextState = update_network(state, switchDecisions)
 % links.
 %
 % -------------------------------------------------------------------------
-% INITIAL VOLUME OF A NEW RELATIONSHIP
+% TRADE-VOLUME ADJUSTMENT
 % -------------------------------------------------------------------------
 %
 % If exporter i replaces importer j with importer k:
 %
-%   W_new,0
-%       = W_ij^{c,t} * wHat_ik^{c,t}
+%   W_new,0 = W_old
 %
-% where:
+% The new relationship initially inherits the realized trade volume of
+% the relationship it replaces.
 %
-%   W_ij^{c,t}
-%       = realized volume of the replaced relationship
+% Its target volume depends on the difference between the market potential
+% of the new and old importer:
 %
-%   wHat_ik^{c,t}
-%       = normalized market potential of the selected new importer
-%         and lies in [0,1]
+%   W_target
+%       = W_old * [1 + (wHat_k - wHat_j)]
 %
-% The pre-switch volume becomes the recovery target:
+% Therefore:
 %
-%   W_target = W_ij^{c,t}
+%   wHat_k > wHat_j
+%       -> target volume is higher than old volume
+%
+%   wHat_k = wHat_j
+%       -> target volume equals old volume
+%
+%   wHat_k < wHat_j
+%       -> target volume is lower than old volume
+%
+% Since both market-potential values lie in [0,1], the target multiplier
+% lies in [0,2].
 %
 % The new relationship starts at age zero.
 %
-% Recovery itself is NOT performed here. It is handled separately by
+% Trade-volume adjustment itself is handled separately by
 % update_trade_recovery.m.
 
 A = state.A;
@@ -45,7 +54,7 @@ W = state.W;
 
 nextState = state;
 
-%% Work on copies of current network state
+%% Work on copies
 
 Anew = A;
 Wnew = W;
@@ -74,27 +83,61 @@ for q = 1:numel(switchDecisions)
     c = ...
         switchDecisions(q).commodity;
 
-    marketPotential = ...
-        switchDecisions(q).marketPotential;
+    oldMarketPotential = ...
+        switchDecisions(q).oldMarketPotential;
 
-    %% Validate market potential
+    newMarketPotential = ...
+        switchDecisions(q).newMarketPotential;
+
+    %% Validate market potentials
 
     assert( ...
-        marketPotential >= 0 && ...
-        marketPotential <= 1, ...
-        "Selected partner market potential must lie in [0,1].");
+        oldMarketPotential >= 0 && ...
+        oldMarketPotential <= 1, ...
+        "Old importer market potential must lie in [0,1].");
+
+    assert( ...
+        newMarketPotential >= 0 && ...
+        newMarketPotential <= 1, ...
+        "New importer market potential must lie in [0,1].");
 
     %% Pre-switch realized trade volume
 
     oldTradeVolume = ...
         W(i,j,c);
 
-    %% Initial volume of new relationship
+    %% -------------------------------------------------------------
+    % Initial volume
+    %% -------------------------------------------------------------
     %
-    %   W_new,0 = W_old * wHat_new
+    % The new relationship starts with the realized volume of the
+    % relationship it replaces.
 
     initialNewVolume = ...
-        oldTradeVolume .* marketPotential;
+        oldTradeVolume;
+
+    %% -------------------------------------------------------------
+    % Target trade volume
+    %% -------------------------------------------------------------
+    %
+    % W_target
+    %   = W_old * [1 + (wHat_new - wHat_old)]
+
+    targetMultiplier = ...
+        1 ...
+        + newMarketPotential ...
+        - oldMarketPotential;
+
+    %% Numerical protection
+
+    targetMultiplier = ...
+        min( ...
+            max(targetMultiplier, 0), ...
+            2);
+
+    targetTradeVolume = ...
+        oldTradeVolume ...
+        .* targetMultiplier;
 
     %% -------------------------------------------------------------
     % Remove old relationship
@@ -104,10 +147,7 @@ for q = 1:numel(switchDecisions)
 
     Wnew(i,j,c) = 0;
 
-    %% Clear any recovery record attached to the old relationship
-    %
-    % If the old relationship itself was still recovering, that recovery
-    % ends because the relationship has been dissolved.
+    %% Clear old adjustment record
 
     isRecovering(i,j,c) = false;
 
@@ -126,7 +166,7 @@ for q = 1:numel(switchDecisions)
     Wnew(i,k,c) = ...
         initialNewVolume;
 
-    %% Start recovery clock at age zero
+    %% Start adjustment clock at age zero
 
     recoveryAge(i,k,c) = 0;
 
@@ -134,12 +174,15 @@ for q = 1:numel(switchDecisions)
         initialNewVolume;
 
     recoveryTargetWeight(i,k,c) = ...
-        oldTradeVolume;
+        targetTradeVolume;
 
-    %% A relationship needs recovery only if initial volume is below target
+    %% Adjustment is needed whenever target differs from starting volume
 
     isRecovering(i,k,c) = ...
-        initialNewVolume < oldTradeVolume;
+        abs( ...
+            targetTradeVolume ...
+            - initialNewVolume) ...
+        > 1e-12;
 
 end
 
