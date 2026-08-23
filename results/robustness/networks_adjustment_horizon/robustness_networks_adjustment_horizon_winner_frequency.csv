@@ -1,0 +1,13 @@
+adjustment_horizon,lowest_risk_scenario,GroupCount,Percent
+3,coordinated,29,9.66666666666667
+3,delayed_coordination,31,10.3333333333333
+3,early_mover,6,2
+3,sequential,34,11.3333333333333
+5,coordinated,29,9.66666666666667
+5,delayed_coordination,28,9.33333333333333
+5,early_mover,4,1.33333333333333
+5,sequential,39,13
+7,coordinated,29,9.66666666666667
+7,delayed_coordination,30,10
+7,early_mover,2,0.666666666666667
+7,sequential,39,13

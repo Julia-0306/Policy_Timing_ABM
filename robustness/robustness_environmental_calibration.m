@@ -38,7 +38,7 @@ params.p = 0.50;
 params.eL = 0.10;
 params.eG = 0.20;
 params.beta = 4.0;
-params.eta = 0.50;
+params.adjustmentHorizon = 5;
 
 %% Environmental-calibration robustness
 %
@@ -69,6 +69,11 @@ assert(any(imputedMask(:)), ...
 
 rng(42, "twister");
 initialStateBaseline = initialize_network(dataBaseline);
+
+% Store the stochastic state after network initialization. Every scenario
+% and environmental multiplier must start from this same state because
+% deforestation intensity affects outcome measurement, not behaviour.
+simulationRNG = rng;
 
 scenarioList = {
     baseline(dataBaseline, params.T)
@@ -112,6 +117,10 @@ for q = 1:numel(deltaMultipliers)
 
         scenario = scenarioList{s};
 
+        % Hold the simulated network path fixed across environmental
+        % calibrations and apply common random numbers across scenarios.
+        rng(simulationRNG);
+
         result = run_model( ...
             initialState, ...
             data, ...
@@ -138,6 +147,26 @@ for q = 1:numel(deltaMultipliers)
         summaryRows = [summaryRows; newRow]; %#ok<AGROW>
 
     end
+end
+
+%% Validate that environmental calibration does not alter behaviour
+
+for s = 1:numel(scenarioList)
+
+    scenarioID = string(scenarioList{s}.id);
+    rows = summaryRows.scenario_id == scenarioID;
+
+    assert( ...
+        max(summaryRows.final_fitness(rows)) - ...
+        min(summaryRows.final_fitness(rows)) < 1e-10, ...
+        "Environmental calibration changed fitness for scenario '%s'.", ...
+        scenarioID);
+
+    assert( ...
+        numel(unique(summaryRows.total_switches(rows))) == 1, ...
+        "Environmental calibration changed switching for scenario '%s'.", ...
+        scenarioID);
+
 end
 
 %% Save

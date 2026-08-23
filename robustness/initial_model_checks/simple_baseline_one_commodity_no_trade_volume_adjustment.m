@@ -1,12 +1,12 @@
-%% SIMPLE_BASELINE_ONE_COMMODITY_NO_RECOVERY
+%% SIMPLE_BASELINE_ONE_COMMODITY_NO_ADJUSTMENT
 % Simplest executable Baseline version requested for model understanding.
 %
 % PURPOSE
 %   Run the adaptive trade-network model with:
 %   - ONE commodity only: palm oil (commodity index 1)
 %   - NO regulation
-%   - NO trade-volume recovery
-%   - NO recovery state variables or recovery procedure in the dynamic run
+%   - NO trade-volume adjustment
+%   - NO adjustment state variables or adjustment procedure in the dynamic run
 %
 % Benchmark features retained:
 %   - 30 country agents
@@ -22,7 +22,7 @@
 %   This is a separate diagnostic model. It does NOT modify main.m or any
 %   benchmark source file.
 %
-% NO-RECOVERY RULE
+% NO-ADJUSTMENT RULE
 %   If exporter i replaces importer j with importer k, the new link
 %   immediately inherits the full trade volume of the old link.
 %
@@ -149,11 +149,11 @@ save(fullfile(outputDir, "simple_baseline_results.mat"), ...
     "summaryTable", "periodTable", "-v7.3");
 
 fprintf("\n============================================================\n");
-fprintf(" Simple Baseline: One Commodity, No Recovery\n");
+fprintf(" Simple Baseline: One Commodity, No Adjustment\n");
 fprintf("============================================================\n\n");
 fprintf("Commodity: %s\n", commodityName);
 fprintf("Regulation: OFF\n");
-fprintf("Recovery: OFF\n");
+fprintf("Adjustment: OFF\n");
 fprintf("Switching costs: ON (benchmark values)\n");
 fprintf("Softmax partner choice: ON (benchmark beta)\n");
 fprintf("Updating: synchronous\n\n");
@@ -345,9 +345,9 @@ for t = 1:T
         end
     end
 
-    %% Apply all replacements synchronously, with no recovery
+    %% Apply all replacements synchronously, with no adjustment
 
-    [Anew, Wnew] = apply_replacements_no_recovery( ...
+    [Anew, Wnew] = apply_replacements_no_adjustment( ...
         A_t, W_t, switchDecisions);
 
     state.A = Anew;
@@ -372,10 +372,10 @@ end
 
 
 %% =========================================================================
-% LOCAL FUNCTION: ONE-FOR-ONE REPLACEMENT, NO RECOVERY
+% LOCAL FUNCTION: ONE-FOR-ONE REPLACEMENT, NO ADJUSTMENT
 %% =========================================================================
 
-function [Anew, Wnew] = apply_replacements_no_recovery(A, W, switchDecisions)
+function [Anew, Wnew] = apply_replacements_no_adjustment(A, W, switchDecisions)
 
 Anew = A;
 Wnew = W;

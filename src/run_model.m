@@ -3,17 +3,13 @@ function results = run_model(initialState, data, params, scenario)
 % Executes the LOCKED Chapter 2 behavioral flow:
 %
 %   1. Network at time t
-%   2. Regulatory shock
-%   3. Partner scoring
-%   4. Value of potential relationships
-%   5. Stay or switch
-%   6. If switch: local/global adjustment mode
-%   7. Partner selection
-%   8. Form new relationship
-%   9. Establish new network at t+1
-%  10. Recover surviving replacement relationships
-%  11. Compute economic and environmental outcomes
-%  12. Next regulation acts on the already adapted network
+%   2. Partner evaluation, including regulation when active
+%   3. Stay or switch
+%   4. Adjustment mode and partner selection
+%   5. Relationship replacement
+%   6. Initial volume and destination volume
+%   7. Trade-volume adjustment
+%   8. Outcomes and network at t+1
 %
 % -------------------------------------------------------------------------
 % IMPORTANT
@@ -26,25 +22,16 @@ function results = run_model(initialState, data, params, scenario)
 % TRADE-VOLUME LOGIC
 % -------------------------------------------------------------------------
 %
-% A newly formed replacement relationship begins at:
-%
-%   W_new,0
-%       = W_old * wHat_new
-%
-% where wHat_new is normalized market potential of the selected importer.
-%
-% Its recovery target is:
-%
-%   W_target = W_old
-%
-% If the relationship survives, its volume recovers linearly toward W_old
-% over params.recoveryHorizon annual periods.
+% A replacement relationship begins at W_new,0 = W_old. Its destination
+% volume is W_star = W_old * [1 + (wHat_new - wHat_old)]. Conditional on
+% survival, trade volume adjusts linearly from W_new,0 to W_star over
+% params.adjustmentHorizon annual periods.
 %
 % Baseline:
 %
-%   recoveryHorizon = 5
+%   adjustmentHorizon = 5
 %
-% Full recovery therefore occurs after five years.
+% The destination volume is reached after five surviving years.
 %
 % There is NO eta adjustment-speed parameter in the core model.
 
@@ -76,9 +63,9 @@ results.A = cell(T+1,1);
 
 results.W = cell(T+1,1);
 
-%% Additional recovery diagnostics
+%% Additional adjustment diagnostics
 
-results.numRecoveringLinks = zeros(T+1,1);
+results.numAdjustingLinks = zeros(T+1,1);
 
 results.totalTrade = zeros(T+1,1);
 
@@ -88,8 +75,8 @@ results.A{1} = state.A;
 
 results.W{1} = state.W;
 
-results.numRecoveringLinks(1) = ...
-    sum(state.isRecovering(:));
+results.numAdjustingLinks(1) = ...
+    sum(state.isAdjusting(:));
 
 results.totalTrade(1) = ...
     sum(state.W(:));
@@ -335,7 +322,8 @@ for t = 1:T
                         localMask, ...
                         globalMask, ...
                         params.eL, ...
-                        params.eG);
+                        params.eG, ...
+                        params.beta);
 
                 %% ----------------------------------------------------
                 % 5. STAY OR SWITCH
@@ -496,19 +484,19 @@ for t = 1:T
             switchDecisions);
 
     %% ----------------------------------------------------------------
-    % 10. TRADE-VOLUME RECOVERY
+    % 7. TRADE-VOLUME ADJUSTMENT
     %% ----------------------------------------------------------------
     %
     % Relationships created during THIS transition remain at age zero.
     %
-    % Older recovering relationships that survive increase their age by
-    % one year and recover linearly toward their pre-switch target.
+    % Older adjusting relationships that survive increase their age by
+    % one year and move linearly toward their destination volume.
 
     state = ...
-        update_trade_recovery( ...
+        update_trade_volume_adjustment( ...
             state, ...
             switchDecisions, ...
-            params.recoveryHorizon);
+            params.adjustmentHorizon);
 
     %% ----------------------------------------------------------------
     % Store updated network
@@ -531,10 +519,10 @@ for t = 1:T
     results.numGlobalSwitches(t) = ...
         globalCount;
 
-    %% Recovery diagnostics
+    %% Adjustment diagnostics
 
-    results.numRecoveringLinks(t+1) = ...
-        sum(state.isRecovering(:));
+    results.numAdjustingLinks(t+1) = ...
+        sum(state.isAdjusting(:));
 
     results.totalTrade(t+1) = ...
         sum(state.W(:));
@@ -574,5 +562,9 @@ results.scenario = ...
 
 results.params = ...
     params;
+
+% Preferred public terminology. The legacy field is retained so existing
+% analysis scripts and saved-output readers remain compatible.
+results.numAdjustingLinks = results.numAdjustingLinks;
 
 end

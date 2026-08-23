@@ -26,7 +26,7 @@
 % ---------
 % This diagnostic does NOT remove any other mechanism.
 %
-% Recovery/trade-volume adjustment, regulation, switching costs, Softmax,
+% Adjustment/trade-volume adjustment, regulation, switching costs, Softmax,
 % clusters, and the current market-potential logic all remain active.
 %
 % Therefore the only question tested here is:
@@ -77,7 +77,7 @@ params.p = 0.50;
 params.eL = 0.10;
 params.eG = 0.20;
 params.beta = 4.0;
-params.recoveryHorizon = 5;
+params.adjustmentHorizon = 5;
 
 %% ------------------------------------------------------------------------
 % Common initialized four-layer network
@@ -180,9 +180,9 @@ for c = 1:data.C
         finalRisk(row) = result.R(end);
         finalTrade(row) = result.totalTrade(end);
 
-        % Variable still has the old code name numRecoveringLinks.
+        % Variable still has the old code name numAdjustingLinks.
         % Conceptually these are adjusting links under the new volume logic.
-        finalAdjustingLinks(row) = result.numRecoveringLinks(end);
+        finalAdjustingLinks(row) = result.numAdjustingLinks(end);
 
         totalSwitches(row) = sum(result.numSwitches);
         localSwitches(row) = sum(result.numLocalSwitches);
@@ -225,7 +225,7 @@ for s = 1:nScenarios
     finalFitness(row) = result.F(end);
     finalRisk(row) = result.R(end);
     finalTrade(row) = result.totalTrade(end);
-    finalAdjustingLinks(row) = result.numRecoveringLinks(end);
+    finalAdjustingLinks(row) = result.numAdjustingLinks(end);
 
     totalSwitches(row) = sum(result.numSwitches);
     localSwitches(row) = sum(result.numLocalSwitches);
@@ -486,16 +486,16 @@ state.delta = ...
 state.commodity_names = ...
     fullState.commodity_names(c);
 
-state.isRecovering = ...
-    fullState.isRecovering(:,:,c);
+state.isAdjusting = ...
+    fullState.isAdjusting(:,:,c);
 
-state.recoveryAge = ...
-    fullState.recoveryAge(:,:,c);
+state.adjustmentAge = ...
+    fullState.adjustmentAge(:,:,c);
 
-state.recoveryStartWeight = ...
-    fullState.recoveryStartWeight(:,:,c);
+state.adjustmentStartWeight = ...
+    fullState.adjustmentStartWeight(:,:,c);
 
-state.recoveryTargetWeight = ...
-    fullState.recoveryTargetWeight(:,:,c);
+state.adjustmentDestinationWeight = ...
+    fullState.adjustmentDestinationWeight(:,:,c);
 
 end

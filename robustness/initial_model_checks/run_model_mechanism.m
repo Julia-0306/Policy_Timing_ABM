@@ -9,14 +9,14 @@ function results = run_model_mechanism(initialState, data, params, scenario, mec
 %
 % mechanism.useSoftmax
 % mechanism.useSwitchingCosts
-% mechanism.useRecovery
+% mechanism.useAdjustment
 % mechanism.useRegulation
 
 T = params.T;
 state = initialState;
 [N,~,C] = size(state.W);
 
-requiredFields = ["useSoftmax","useSwitchingCosts","useRecovery","useRegulation"];
+requiredFields = ["useSoftmax","useSwitchingCosts","useAdjustment","useRegulation"];
 for f = 1:numel(requiredFields)
     assert(isfield(mechanism, requiredFields(f)), ...
         "Mechanism specification is missing field '%s'.", requiredFields(f));
@@ -31,12 +31,12 @@ results.numLocalSwitches = zeros(T,1);
 results.numGlobalSwitches = zeros(T,1);
 results.A = cell(T+1,1);
 results.W = cell(T+1,1);
-results.numRecoveringLinks = zeros(T+1,1);
+results.numAdjustingLinks = zeros(T+1,1);
 results.totalTrade = zeros(T+1,1);
 
 results.A{1} = state.A;
 results.W{1} = state.W;
-results.numRecoveringLinks(1) = sum(state.isRecovering(:));
+results.numAdjustingLinks(1) = sum(state.isAdjusting(:));
 results.totalTrade(1) = sum(state.W(:));
 
 for t = 1:T
@@ -204,33 +204,33 @@ end
     % Apply all replacements simultaneously.
     state = update_network(state, switchDecisions);
 
-    if mechanism.useRecovery
+    if mechanism.useAdjustment
 
-        state = update_trade_recovery( ...
-            state, switchDecisions, params.recoveryHorizon);
+        state = update_trade_volume_adjustment( ...
+            state, switchDecisions, params.adjustmentHorizon);
 
     else
 
-        % Remove the recovery mechanism cleanly:
-        % every replacement immediately inherits its pre-switch target volume.
+        % Remove the adjustment mechanism cleanly:
+        % every replacement immediately inherits its pre-switch destination volume.
         for q = 1:numel(switchDecisions)
             i = switchDecisions(q).i;
             k = switchDecisions(q).newPartner;
             c = switchDecisions(q).commodity;
 
-            targetWeight = state.recoveryTargetWeight(i,k,c);
-            state.W(i,k,c) = targetWeight;
+            destinationWeight = state.adjustmentDestinationWeight(i,k,c);
+            state.W(i,k,c) = destinationWeight;
 
-            state.isRecovering(i,k,c) = false;
-            state.recoveryAge(i,k,c) = 0;
-            state.recoveryStartWeight(i,k,c) = 0;
-            state.recoveryTargetWeight(i,k,c) = 0;
+            state.isAdjusting(i,k,c) = false;
+            state.adjustmentAge(i,k,c) = 0;
+            state.adjustmentStartWeight(i,k,c) = 0;
+            state.adjustmentDestinationWeight(i,k,c) = 0;
         end
 
-        state.isRecovering(:) = false;
-        state.recoveryAge(:) = 0;
-        state.recoveryStartWeight(:) = 0;
-        state.recoveryTargetWeight(:) = 0;
+        state.isAdjusting(:) = false;
+        state.adjustmentAge(:) = 0;
+        state.adjustmentStartWeight(:) = 0;
+        state.adjustmentDestinationWeight(:) = 0;
 
     end
 
@@ -241,7 +241,7 @@ end
     results.numLocalSwitches(t) = localCount;
     results.numGlobalSwitches(t) = globalCount;
 
-    results.numRecoveringLinks(t+1) = sum(state.isRecovering(:));
+    results.numAdjustingLinks(t+1) = sum(state.isAdjusting(:));
     results.totalTrade(t+1) = sum(state.W(:));
 
     outcomes_next = compute_outcomes(state, rhoImporter, params.p);

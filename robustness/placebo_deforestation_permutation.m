@@ -42,7 +42,7 @@
 %   eL = 0.10
 %   eG = 0.20
 %   beta = 4
-%   recovery horizon = 5 years
+%   adjustment horizon = 5 years
 
 clear;
 clc;
@@ -86,7 +86,7 @@ params.eG = 0.20;
 
 params.beta = 4.0;
 
-params.recoveryHorizon = 5;
+params.adjustmentHorizon = 5;
 
 %% Monte Carlo / permutation design
 

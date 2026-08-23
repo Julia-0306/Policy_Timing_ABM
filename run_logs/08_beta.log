@@ -1,0 +1,148 @@
+
+============================================================
+ Initial-Network x Beta Robustness
+============================================================
+
+Replication 1/100
+Replication 2/100
+Replication 3/100
+Replication 4/100
+Replication 5/100
+Replication 6/100
+Replication 7/100
+Replication 8/100
+Replication 9/100
+Replication 10/100
+Replication 11/100
+Replication 12/100
+Replication 13/100
+Replication 14/100
+Replication 15/100
+Replication 16/100
+Replication 17/100
+Replication 18/100
+Replication 19/100
+Replication 20/100
+Replication 21/100
+Replication 22/100
+Replication 23/100
+Replication 24/100
+Replication 25/100
+Replication 26/100
+Replication 27/100
+Replication 28/100
+Replication 29/100
+Replication 30/100
+Replication 31/100
+Replication 32/100
+Replication 33/100
+Replication 34/100
+Replication 35/100
+Replication 36/100
+Replication 37/100
+Replication 38/100
+Replication 39/100
+Replication 40/100
+Replication 41/100
+Replication 42/100
+Replication 43/100
+Replication 44/100
+Replication 45/100
+Replication 46/100
+Replication 47/100
+Replication 48/100
+Replication 49/100
+Replication 50/100
+Replication 51/100
+Replication 52/100
+Replication 53/100
+Replication 54/100
+Replication 55/100
+Replication 56/100
+Replication 57/100
+Replication 58/100
+Replication 59/100
+Replication 60/100
+Replication 61/100
+Replication 62/100
+Replication 63/100
+Replication 64/100
+Replication 65/100
+Replication 66/100
+Replication 67/100
+Replication 68/100
+Replication 69/100
+Replication 70/100
+Replication 71/100
+Replication 72/100
+Replication 73/100
+Replication 74/100
+Replication 75/100
+Replication 76/100
+Replication 77/100
+Replication 78/100
+Replication 79/100
+Replication 80/100
+Replication 81/100
+Replication 82/100
+Replication 83/100
+Replication 84/100
+Replication 85/100
+Replication 86/100
+Replication 87/100
+Replication 88/100
+Replication 89/100
+Replication 90/100
+Replication 91/100
+Replication 92/100
+Replication 93/100
+Replication 94/100
+Replication 95/100
+Replication 96/100
+Replication 97/100
+Replication 98/100
+Replication 99/100
+Replication 100/100
+
+Checkpoint saved.
+
+Beta robustness complete.
+
+    beta         scenario_id              scenario_name         GroupCount    mean_final_fitness    std_final_fitness    median_final_fitness    min_final_fitness    max_final_fitness    mean_final_risk    std_final_risk    median_final_risk    min_final_risk    max_final_risk    mean_final_trade    std_final_trade    median_final_trade    min_final_trade    max_final_trade    mean_final_adjusting_links    std_final_adjusting_links    median_final_adjusting_links    min_final_adjusting_links    max_final_adjusting_links    mean_total_switches    std_total_switches    median_total_switches    min_total_switches    max_total_switches    mean_local_switches    std_local_switches    median_local_switches    min_local_switches    max_local_switches    mean_global_switches    std_global_switches    median_global_switches    min_global_switches    max_global_switches
+    ____    ______________________    ______________________    __________    __________________    _________________    ____________________    _________________    _________________    _______________    ______________    _________________    ______________    ______________    ________________    _______________    __________________    _______________    _______________    __________________________    _________________________    ____________________________    _________________________    _________________________    ___________________    __________________    _____________________    __________________    __________________    ___________________    __________________    _____________________    __________________    __________________    ____________________    ___________________    ______________________    ___________________    ___________________
+
+     2      "baseline"                "Baseline"                   100              33.309               2.6296                 33.743                25.831               40.992              447.31             11.478             447.89              415.95            475.49             2992.9             39.083               2992.5              2902.9             3077.1                   599.81                       0.44256                          600                           598                          600                      11987                 12.916                  11992                  11953                 12000                 3447.6                 62.263                   3438                   3323                  3633                  8539.1                 66.277                     8547                   8343                   8668        
+     2      "coordinated"             "Coordinated"                100              18.852               3.0882                 18.992                10.778               26.245              462.06             12.389             462.95               427.5            496.29             3088.7             45.713               3089.7              2978.9             3185.5                   550.64                         11.75                          551                           522                          582                      11197                  145.7                  11216                  10780                 11582                 2814.7                  97.47                 2803.5                   2566                  3067                    8382                 91.883                   8393.5                   8142                   8601        
+     2      "delayed_coordination"    "Delayed Coordination"       100              18.987                3.242                 19.204                9.7656               27.328              462.53             12.133             461.99              434.51            490.47             3093.3             47.134               3097.5              2983.1             3189.1                   551.67                        10.895                        551.5                           522                          575                      11232                 141.09                  11248                  10832                 11516                 2809.5                 94.748                 2803.5                   2585                  3029                  8422.4                 87.301                     8428                   8231                   8618        
+     2      "early_mover"             "Early Mover"                100              22.961               3.1919                  22.82                15.036               33.416              461.42             12.668             462.06              426.03            492.73             3088.9             46.454               3090.3              2984.9             3183.8                   556.65                        13.064                        557.5                           527                          587                      11256                 160.49                  11265                  10852                 11549                 2795.7                 103.12                   2798                   2540                  3008                  8459.8                 93.431                   8466.5                   8231                   8663        
+     2      "sequential"              "Sequential"                 100              18.861               3.4498                 18.702                10.789               28.008              462.13             13.251             462.46              429.76            496.66             3088.4             47.526               3087.1              2960.9             3190.4                   551.02                        11.654                          553                           520                          578                      11233                    139                  11248                  10886                 11504                 2818.4                 90.124                   2820                   2593                  3038                  8414.2                 92.114                     8423                   8178                   8622        
+     4      "baseline"                "Baseline"                   100              89.167               3.8141                 88.457                80.779                 98.7              409.88             14.727             409.32              361.68            446.09             2741.8             60.026               2736.6              2591.1             2881.2                   258.74                        19.034                          260                           193                          299                     5018.5                 239.74                   5017                   4442                  5692                 923.48                 133.62                  908.5                    601                  1315                    4095                 288.95                   4127.5                   3455                   4739        
+     4      "coordinated"             "Coordinated"                100              46.274               4.1133                 46.388                 35.05               58.384              382.48             16.571             382.02              335.13            426.49             2549.4              79.33               2546.3              2391.7             2745.6                   403.76                        16.521                          406                           363                          437                     6751.5                 257.01                 6768.5                   6093                  7381                 1766.9                 108.48                   1774                   1397                  2013                  4984.6                 229.65                   5012.5                   4484                   5550        
+     4      "delayed_coordination"    "Delayed Coordination"       100              45.516                4.019                 45.547                37.087               55.966              381.55             17.538             383.35              334.21            425.61             2536.4             81.181               2535.4              2365.4             2707.5                   403.19                        17.894                          404                           349                          449                     6799.9                 239.39                 6801.5                   6205                  7402                 1684.6                 102.33                   1686                   1417                  1902                  5115.3                 218.82                     5125                   4591                   5632        
+     4      "early_mover"             "Early Mover"                100                47.8               4.0005                 48.074                38.287               59.748               388.4             16.966             387.88              342.41            433.03             2581.7             77.452                 2578              2389.2             2760.4                   408.18                        15.848                          408                           369                          451                     6953.2                 244.51                 6977.5                   6398                  7511                 1658.5                 98.656                   1666                   1406                  1891                  5294.6                 231.96                   5321.5                   4668                   5775        
+     4      "sequential"              "Sequential"                 100              45.929               3.7517                 45.765                36.953               57.021              380.24             16.685             382.13              330.33            414.92             2534.9             77.447               2531.3              2343.5             2693.6                   400.51                        15.333                          402                           356                          445                     6770.4                 233.71                   6794                   6143                  7381                   1704                 106.55                 1709.5                   1390                  1929                  5066.3                 211.85                     5078                   4522                   5566        
+     8      "baseline"                "Baseline"                   100              105.88                2.884                 105.86                98.741               115.06              385.23             13.479             384.56              357.07            417.58             2585.1             60.315               2591.7              2440.7             2711.5                   108.92                        11.722                          109                            81                          141                     2389.8                 168.96                   2375                   1860                  2814                 839.21                 70.208                    836                    660                  1015                  1550.6                 201.85                     1546                    966                   2154        
+     8      "coordinated"             "Coordinated"                100              71.517               3.5165                 71.812                63.776               80.061              358.05             15.415             356.02              325.94            394.06             2412.9             71.708               2412.9              2258.2             2620.8                   211.71                        43.466                          217                            84                          314                     3391.2                 386.67                   3375                   2350                  4315                 1324.5                 110.74                   1330                   1076                  1586                  2066.7                 324.36                   2041.5                   1239                   2870        
+     8      "delayed_coordination"    "Delayed Coordination"       100              72.168               3.8735                 72.413                59.476               81.004              351.02             15.883             350.58              310.37            385.97             2355.9             74.786               2345.1              2173.7             2591.3                   218.42                        37.315                        215.5                           129                          312                     3420.3                 328.62                   3416                   2738                  4205                 1307.5                 84.743                   1308                   1077                  1510                  2112.8                 301.13                   2109.5                   1477                   2877        
+     8      "early_mover"             "Early Mover"                100              75.512               3.9484                 76.084                65.166               83.471               356.2             16.154             355.31              317.98            392.33             2393.4             70.024               2392.4              2223.8             2560.3                   226.32                        36.368                          225                           127                          312                     3536.5                 373.13                 3523.5                   2677                  4560                 1328.8                 84.608                   1323                   1124                  1539                  2207.7                 343.27                   2217.5                   1491                   3185        
+     8      "sequential"              "Sequential"                 100              72.027               3.7167                 72.484                62.347               80.959              351.52             16.603             350.98              306.05            387.43             2360.4             72.727               2367.8              2186.2             2567.9                    218.8                        36.493                        224.5                           141                          310                     3415.1                  340.1                 3438.5                   2807                  4421                 1309.3                 90.995                 1315.5                   1053                  1493                  2105.8                 300.64                   2078.5                   1558                   2990        
+
+    beta     lowest_risk_scenario     GroupCount    Percent
+    ____    ______________________    __________    _______
+
+     2      "coordinated"                 25        8.3333 
+     2      "delayed_coordination"        13        4.3333 
+     2      "early_mover"                 38        12.667 
+     2      "sequential"                  24             8 
+     4      "coordinated"                 29        9.6667 
+     4      "delayed_coordination"        28        9.3333 
+     4      "early_mover"                  4        1.3333 
+     4      "sequential"                  39            13 
+     8      "coordinated"                 18             6 
+     8      "delayed_coordination"        36            12 
+     8      "early_mover"                 10        3.3333 
+     8      "sequential"                  36            12 
+
+
+Results saved in:
+/Users/juliagonzalez/Documents/PhD/Chapter 2/Github_ABM/Policy_Timing_ABM/results/robustness/networks_beta

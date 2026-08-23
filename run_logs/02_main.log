@@ -1,0 +1,26 @@
+
+============================================================
+ Chapter 2 Adaptive Trade Network Model
+============================================================
+
+Running scenario 1/5: Baseline
+Running scenario 2/5: Early Mover
+Running scenario 3/5: Sequential
+Running scenario 4/5: Coordinated
+Running scenario 5/5: Delayed Coordination
+
+Simulation complete.
+
+          scenarioID               scenarioName         finalFitness    finalRisk    finalTrade    finalAdjustingLinks    totalSwitches    localSwitches    globalSwitches
+    ______________________    ______________________    ____________    _________    __________    ___________________    _____________    _____________    ______________
+
+    "baseline"                "Baseline"                   92.961        419.07          2737              258                4966             1192              3774     
+    "early_mover"             "Early Mover"                54.477         374.9        2528.1              394                6713             1567              5146     
+    "sequential"              "Sequential"                 48.758        361.24        2483.2              404                6734             1602              5132     
+    "coordinated"             "Coordinated"                50.666        357.49        2449.3              404                6582             1784              4798     
+    "delayed_coordination"    "Delayed Coordination"       49.111        359.65        2456.6              404                6689             1609              5080     
+
+Full results saved to:
+  /Users/juliagonzalez/Documents/PhD/Chapter 2/Github_ABM/Policy_Timing_ABM/results/chapter2_results.mat
+Scenario summary saved to:
+  /Users/juliagonzalez/Documents/PhD/Chapter 2/Github_ABM/Policy_Timing_ABM/results/scenario_summary.csv

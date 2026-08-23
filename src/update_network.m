@@ -24,30 +24,30 @@ function nextState = update_network(state, switchDecisions)
 % The new relationship initially inherits the realized trade volume of
 % the relationship it replaces.
 %
-% Its target volume depends on the difference between the market potential
+% Its destination volume depends on the difference between the market potential
 % of the new and old importer:
 %
-%   W_target
+%   W_star
 %       = W_old * [1 + (wHat_k - wHat_j)]
 %
 % Therefore:
 %
 %   wHat_k > wHat_j
-%       -> target volume is higher than old volume
+%       -> destination volume is higher than old volume
 %
 %   wHat_k = wHat_j
-%       -> target volume equals old volume
+%       -> destination volume equals old volume
 %
 %   wHat_k < wHat_j
-%       -> target volume is lower than old volume
+%       -> destination volume is lower than old volume
 %
-% Since both market-potential values lie in [0,1], the target multiplier
+% Since both market-potential values lie in [0,1], the destination-volume multiplier
 % lies in [0,2].
 %
 % The new relationship starts at age zero.
 %
 % Trade-volume adjustment itself is handled separately by
-% update_trade_recovery.m.
+% update_trade_volume_adjustment.m.
 
 A = state.A;
 W = state.W;
@@ -59,13 +59,13 @@ nextState = state;
 Anew = A;
 Wnew = W;
 
-isRecovering = state.isRecovering;
+isAdjusting = state.isAdjusting;
 
-recoveryAge = state.recoveryAge;
+adjustmentAge = state.adjustmentAge;
 
-recoveryStartWeight = state.recoveryStartWeight;
+adjustmentStartWeight = state.adjustmentStartWeight;
 
-recoveryTargetWeight = state.recoveryTargetWeight;
+adjustmentDestinationWeight = state.adjustmentDestinationWeight;
 
 %% Apply switching decisions
 
@@ -117,27 +117,27 @@ for q = 1:numel(switchDecisions)
         oldTradeVolume;
 
     %% -------------------------------------------------------------
-    % Target trade volume
+    % Destination trade volume
     %% -------------------------------------------------------------
     %
-    % W_target
+    % W_star
     %   = W_old * [1 + (wHat_new - wHat_old)]
 
-    targetMultiplier = ...
+    destinationMultiplier = ...
         1 ...
         + newMarketPotential ...
         - oldMarketPotential;
 
     %% Numerical protection
 
-    targetMultiplier = ...
+    destinationMultiplier = ...
         min( ...
-            max(targetMultiplier, 0), ...
+            max(destinationMultiplier, 0), ...
             2);
 
-    targetTradeVolume = ...
+    destinationTradeVolume = ...
         oldTradeVolume ...
-        .* targetMultiplier;
+        .* destinationMultiplier;
 
     %% -------------------------------------------------------------
     % Remove old relationship
@@ -149,13 +149,13 @@ for q = 1:numel(switchDecisions)
 
     %% Clear old adjustment record
 
-    isRecovering(i,j,c) = false;
+    isAdjusting(i,j,c) = false;
 
-    recoveryAge(i,j,c) = 0;
+    adjustmentAge(i,j,c) = 0;
 
-    recoveryStartWeight(i,j,c) = 0;
+    adjustmentStartWeight(i,j,c) = 0;
 
-    recoveryTargetWeight(i,j,c) = 0;
+    adjustmentDestinationWeight(i,j,c) = 0;
 
     %% -------------------------------------------------------------
     % Create replacement relationship
@@ -168,19 +168,19 @@ for q = 1:numel(switchDecisions)
 
     %% Start adjustment clock at age zero
 
-    recoveryAge(i,k,c) = 0;
+    adjustmentAge(i,k,c) = 0;
 
-    recoveryStartWeight(i,k,c) = ...
+    adjustmentStartWeight(i,k,c) = ...
         initialNewVolume;
 
-    recoveryTargetWeight(i,k,c) = ...
-        targetTradeVolume;
+    adjustmentDestinationWeight(i,k,c) = ...
+        destinationTradeVolume;
 
-    %% Adjustment is needed whenever target differs from starting volume
+    %% Adjustment is needed whenever destination volume differs from starting volume
 
-    isRecovering(i,k,c) = ...
+    isAdjusting(i,k,c) = ...
         abs( ...
-            targetTradeVolume ...
+            destinationTradeVolume ...
             - initialNewVolume) ...
         > 1e-12;
 
@@ -197,12 +197,12 @@ Wnew(~isfinite(Wnew)) = 0;
 nextState.A = Anew;
 nextState.W = Wnew;
 
-nextState.isRecovering = isRecovering;
+nextState.isAdjusting = isAdjusting;
 
-nextState.recoveryAge = recoveryAge;
+nextState.adjustmentAge = adjustmentAge;
 
-nextState.recoveryStartWeight = recoveryStartWeight;
+nextState.adjustmentStartWeight = adjustmentStartWeight;
 
-nextState.recoveryTargetWeight = recoveryTargetWeight;
+nextState.adjustmentDestinationWeight = adjustmentDestinationWeight;
 
 end

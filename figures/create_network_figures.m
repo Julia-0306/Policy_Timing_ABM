@@ -272,11 +272,11 @@ community = initialStateForPlot.community(:);
 rng(previousRngState);
 
 assert(numel(community) == N, ...
-    "Community vector does not match number of countries.");
+    "Group vector does not match number of countries.");
 
 K = max(community);
 communityColors = get_colorblind_palette(K);
-communityLabels = "Community " + string(1:K);
+communityLabels = "Group " + string(1:K);
 
 %% ------------------------------------------------------------------------
 % Node layout — synthetic, geography-free (replaces longitude/latitude)
@@ -375,12 +375,12 @@ weightRefInitial = struct( ...
 fig1 = figure( ...
     "Color", "w", ...
     "Units", "centimeters", ...
-    "Position", [2 2 19 10.5]);
+    "Position", [2 2 20 11.5]);
 try, fig1.Theme = "light"; catch, end %#ok<TRYNC>
 
 tl1 = tiledlayout(fig1, 1, 4, ...
-    "TileSpacing", "compact", ...
-    "Padding", "compact");
+    "TileSpacing", "loose", ...
+    "Padding", "normal");
 
 ax1 = nexttile(tl1, 1, [1 3]);
 
@@ -420,7 +420,7 @@ export_figure_pair( ...
 fig2 = figure( ...
     "Color", "w", ...
     "Units", "centimeters", ...
-    "Position", [1 1 19 15.8]);
+    "Position", [1 1 20 17]);
 try, fig2.Theme = "light"; catch, end %#ok<TRYNC>
 
 tl2 = tiledlayout(fig2, 2, 4, ...
@@ -534,11 +534,11 @@ export_figure_pair( ...
 fig3 = figure( ...
     "Color", "w", ...
     "Units", "centimeters", ...
-    "Position", [1 1 19 8.5]);
+    "Position", [1 1 20 12]);
 try, fig3.Theme = "light"; catch, end %#ok<TRYNC>
 
 tl3 = tiledlayout(fig3, 1, 3, ...
-    "TileSpacing", "compact", ...
+    "TileSpacing", "loose", ...
     "Padding", "normal");
 
 A_base_final = logical( ...
@@ -1313,6 +1313,49 @@ function rgb = sample_colormap(cmap, pct)
 end
 
 
+function [xMin, xMax, yMin, yMax] = expand_limits_for_text(ax, xMin, xMax, yMin, yMax)
+% EXPAND_LIMITS_FOR_TEXT
+% Grows a proposed [xMin xMax yMin yMax] data-unit box so it fully
+% encloses every Text child currently on `ax`. A Text object's "Extent"
+% property is [x y w h] in the object's own Units (default "data" here),
+% and MATLAB computes it from the actual rendered glyph metrics (font,
+% size, string content) -- so this is exact, not an estimate, and it
+% is what keeps node/regulator labels from being clipped against the
+% axis box regardless of font size, string length, or how the layout
+% happens to be scaled in a given panel.
+
+    % In headless "-batch" sessions text Extent can be stale until a
+    % render pass has happened at least once; force one so the Extent
+    % values reflect the actual font metrics used for export.
+    drawnow;
+
+    textHandles = findobj(ax, "Type", "text");
+
+    for k = 1:numel(textHandles)
+
+        ext = get(textHandles(k), "Extent");
+
+        xMin = min(xMin, ext(1));
+        xMax = max(xMax, ext(1) + ext(3));
+        yMin = min(yMin, ext(2));
+        yMax = max(yMax, ext(2) + ext(4));
+
+    end
+
+    % Small extra breathing room so glyphs don't sit flush on the axis
+    % box edge (which can still look "cut" even when technically inside
+    % the limits).
+    bufX = 0.02 * max(xMax - xMin, eps);
+    bufY = 0.02 * max(yMax - yMin, eps);
+
+    xMin = xMin - bufX;
+    xMax = xMax + bufX;
+    yMin = yMin - bufY;
+    yMax = yMax + bufY;
+
+end
+
+
 function headLen = compute_arrow_head_length(longitude, latitude)
 % Fixed arrowhead size, expressed in data units, scaled to ~1.6% of the
 % plotted coordinate range so it stays visually consistent regardless of
@@ -1360,7 +1403,7 @@ function draw_side_panel( ...
     y = 100;
     lineStep = 8;
 
-    text(axPanel, 0, y, "Community", ...
+    text(axPanel, 0, y, "Group", ...
         "FontWeight", "bold", "FontName", pubStyle.FontName, ...
         "FontSize", pubStyle.LegendFontSize, "Interpreter", "none");
     y = y - lineStep;
@@ -1398,7 +1441,7 @@ function draw_side_panel( ...
         "FontSize", pubStyle.LegendFontSize, "Interpreter", "none");
     y = y - lineStep;
 
-    text(axPanel, 0, y, "(colour = source community)", ...
+    text(axPanel, 0, y, "(colour = source Group)", ...
         "FontName", pubStyle.FontName, ...
         "FontSize", max(pubStyle.LegendFontSize - 1.5, 6), ...
         "Interpreter", "none");
@@ -1407,13 +1450,13 @@ function draw_side_panel( ...
     exampleColor = communityColors(1, :);
 
     plot(axPanel, [0 5], [y y], "-", "Color", exampleColor, "LineWidth", 1.4);
-    text(axPanel, xText, y, "Within-community tie", ...
+    text(axPanel, xText, y, "Within-Group tie", ...
         "FontName", pubStyle.FontName, "FontSize", pubStyle.LegendFontSize, ...
         "VerticalAlignment", "middle", "Interpreter", "none");
     y = y - lineStep;
 
     plot(axPanel, [0 5], [y y], "--", "Color", exampleColor, "LineWidth", 1.4);
-    text(axPanel, xText, y, "Cross-community tie", ...
+    text(axPanel, xText, y, "Cross-Group tie", ...
         "FontName", pubStyle.FontName, "FontSize", pubStyle.LegendFontSize, ...
         "VerticalAlignment", "middle", "Interpreter", "none");
     y = y - lineStep;
@@ -1476,7 +1519,21 @@ function draw_side_panel( ...
 
     end
 
-    xlim(axPanel, [-1 xMax]);
+    % Fit the panel's x-extent to whatever text was actually drawn
+    % (label strings vary with community count / labels), rather than a
+    % fixed guess -- a fixed xMax that's narrower than the longest label
+    % (e.g. "Removed under policy"-length strings) clips that label at
+    % the tile boundary in the exported figure.
+    xMin = -1;
+    drawnow;
+    textHandles = findobj(axPanel, "Type", "text");
+    for k = 1:numel(textHandles)
+        ext = get(textHandles(k), "Extent");
+        xMax = max(xMax, ext(1) + ext(3));
+    end
+    xMax = xMax + 1; % small right-hand margin
+
+    xlim(axPanel, [xMin xMax]);
     ylim(axPanel, [max(y, 0) 108]);
 
     hold(axPanel, "off");
@@ -1523,14 +1580,34 @@ function format_network_axes(ax, longitude, latitude, showAxes, pubStyle, axisLi
 
     else
 
+        % Start from a modest data-only pad, then WIDEN it to guarantee
+        % every already-drawn text object (node labels, regulator group
+        % labels, ...) fits fully inside the axes. Text objects are
+        % created with "Clipping","on" elsewhere in this script, so if
+        % the axis limits are too tight the label glyphs themselves get
+        % chopped off in the exported figure -- this is what actually
+        % causes "cut" content, not the figure/PDF canvas size. Using
+        % each text handle's rendered Extent (in data units, which
+        % MATLAB computes from the true font metrics regardless of
+        % axis scale) makes the padding exact instead of a guessed
+        % percentage.
+
         xRange = max(longitude) - min(longitude);
         yRange = max(latitude) - min(latitude);
 
         xPad = max(10, 0.05 * xRange);
         yPad = max(5, 0.08 * yRange);
 
-        xlim(ax, [min(longitude)-xPad, max(longitude)+xPad]);
-        ylim(ax, [min(latitude)-yPad, max(latitude)+yPad]);
+        xMin = min(longitude) - xPad;
+        xMax = max(longitude) + xPad;
+        yMin = min(latitude) - yPad;
+        yMax = max(latitude) + yPad;
+
+        [xMin, xMax, yMin, yMax] = expand_limits_for_text( ...
+            ax, xMin, xMax, yMin, yMax);
+
+        xlim(ax, [xMin, xMax]);
+        ylim(ax, [yMin, yMax]);
 
     end
 
@@ -1599,16 +1676,34 @@ function export_figure_pair(fig, outputDir, baseName, pngResolution)
     assert(isgraphics(fig, "figure"), ...
         "Figure '%s' became invalid after PNG export.", baseName);
 
-    % Rasterized PDF at the same resolution for manuscript use.
+    % Create the PDF from the exported PNG. This avoids renderer failure
+    % for dense network figures during batch execution.
+    rasterImage = imread(pngFile);
+
+    pdfFigure = figure( ...
+        "Visible", "off", ...
+        "Color", "white", ...
+        "Units", "pixels", ...
+        "Position", [1 1 size(rasterImage, 2) size(rasterImage, 1)]);
+
+    pdfAxes = axes( ...
+        pdfFigure, ...
+        "Position", [0 0 1 1]);
+
+    image(pdfAxes, rasterImage);
+    axis(pdfAxes, "image");
+    axis(pdfAxes, "off");
+
     exportgraphics( ...
-        fig, ...
+        pdfAxes, ...
         pdfFile, ...
         "ContentType", "image", ...
         "Resolution", pngResolution, ...
         "BackgroundColor", "white");
 
-end
+    close(pdfFigure);
 
+end
 
 function values = to_string_vector(raw, expectedLength)
 % TO_STRING_VECTOR

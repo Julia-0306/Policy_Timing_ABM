@@ -1,5 +1,5 @@
 %% SIMPLE_BASELINE_REPLACEMENT_TRAJECTORY
-% One-commodity, no-recovery Baseline diagnostic over multiple periods.
+% One-commodity, no-adjustment Baseline diagnostic over multiple periods.
 %
 % PURPOSE
 % Check whether the simplified adaptive network settles over time or remains
@@ -8,7 +8,7 @@
 % MODEL
 %   - one commodity: palm oil
 %   - Baseline only: no regulation
-%   - no recovery
+%   - no adjustment
 %   - current initialization logic
 %   - current stay/switch, local/global, switching-cost, and Softmax logic
 %   - synchronous one-for-one replacement
@@ -242,12 +242,12 @@ fprintf("\nSaved to:\n  %s\n", outputDir);
 function results = run_simple_baseline_trajectory(state, params)
 % RUN_SIMPLE_BASELINE_TRAJECTORY
 %
-% One commodity, no regulation, no recovery.
+% One commodity, no regulation, no adjustment.
 %
 % Replacement rule:
 % If i replaces j with k, the new link inherits the FULL old trade volume.
 %
-% This isolates network rewiring from trade-volume recovery.
+% This isolates network rewiring from trade-volume adjustment.
 
 T = params.T;
 

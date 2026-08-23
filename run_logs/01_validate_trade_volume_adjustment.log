@@ -1,0 +1,29 @@
+
+============================================================
+ Trade-volume adjustment validation
+============================================================
+
+    relationshipAge    higherPotentialVolume    equalPotentialVolume    lowerPotentialVolume
+    _______________    _____________________    ____________________    ____________________
+
+           0                    10                       10                      10         
+           1                    11                       10                       9         
+           2                    12                       10                       8         
+           3                    13                       10                       7         
+           4                    14                       10                       6         
+           5                    15                       10                       5         
+
+Expected destination volumes:
+  Higher potential: 15.00
+  Equal potential:  10.00
+  Lower potential:  5.00
+
+ALL TESTS PASSED.
+
+Confirmed:
+  1. Replacement initially preserves realized trade volume.
+  2. Higher market potential produces a higher destination volume.
+  3. Equal market potential leaves the destination volume unchanged.
+  4. Lower market potential produces a lower destination volume.
+  5. Adjustment is linear.
+  6. Exact destination volume is reached after five surviving years.

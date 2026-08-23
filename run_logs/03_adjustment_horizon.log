@@ -1,0 +1,51 @@
+
+============================================================
+ Adjustment-Horizon Robustness
+============================================================
+
+
+Running adjustment horizon H = 3 years
+  Scenario 1/5: Baseline
+  Scenario 2/5: Early Mover
+  Scenario 3/5: Sequential
+  Scenario 4/5: Coordinated
+  Scenario 5/5: Delayed Coordination
+
+Running adjustment horizon H = 5 years
+  Scenario 1/5: Baseline
+  Scenario 2/5: Early Mover
+  Scenario 3/5: Sequential
+  Scenario 4/5: Coordinated
+  Scenario 5/5: Delayed Coordination
+
+Running adjustment horizon H = 7 years
+  Scenario 1/5: Baseline
+  Scenario 2/5: Early Mover
+  Scenario 3/5: Sequential
+  Scenario 4/5: Coordinated
+  Scenario 5/5: Delayed Coordination
+
+Adjustment-horizon robustness complete.
+
+    adjustment_horizon         scenario_id              scenario_name         final_fitness    final_risk    final_trade    final_adjusting_links    total_switches    local_switches    global_switches
+    __________________    ______________________    ______________________    _____________    __________    ___________    _____________________    ______________    ______________    _______________
+
+            3             "baseline"                "Baseline"                   92.582          404.98        2704.2                234                  4538              1034              3504      
+            3             "early_mover"             "Early Mover"                55.267          356.96        2405.7                370                  6504              1584              4920      
+            3             "sequential"              "Sequential"                 58.728          339.06        2351.7                345                  6197              1621              4576      
+            3             "coordinated"             "Coordinated"                59.425          344.72        2301.3                364                  6338              1767              4571      
+            3             "delayed_coordination"    "Delayed Coordination"        53.97          348.69        2374.6                367                  6407              1610              4797      
+            5             "baseline"                "Baseline"                   92.961          419.07          2737                258                  4966              1192              3774      
+            5             "early_mover"             "Early Mover"                54.477           374.9        2528.1                394                  6713              1567              5146      
+            5             "sequential"              "Sequential"                 48.758          361.24        2483.2                404                  6734              1602              5132      
+            5             "coordinated"             "Coordinated"                50.666          357.49        2449.3                404                  6582              1784              4798      
+            5             "delayed_coordination"    "Delayed Coordination"       49.111          359.65        2456.6                404                  6689              1609              5080      
+            7             "baseline"                "Baseline"                   91.844          415.61        2784.5                253                  4789              1114              3675      
+            7             "early_mover"             "Early Mover"                51.022          401.47        2689.5                397                  6851              1621              5230      
+            7             "sequential"              "Sequential"                 45.113          391.66        2643.6                413                  6784              1688              5096      
+            7             "coordinated"             "Coordinated"                48.586          393.18          2620                395                  6648              1715              4933      
+            7             "delayed_coordination"    "Delayed Coordination"       47.763          383.47        2625.1                407                  6776              1673              5103      
+
+
+Results saved in:
+/Users/juliagonzalez/Documents/PhD/Chapter 2/Github_ABM/Policy_Timing_ABM/results/robustness/adjustment_horizon

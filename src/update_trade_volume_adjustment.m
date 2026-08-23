@@ -1,10 +1,10 @@
-function nextState = update_trade_recovery( ...
+function nextState = update_trade_volume_adjustment( ...
     state, ...
     newlyCreatedLinks, ...
-    recoveryHorizon)
-% UPDATE_TRADE_RECOVERY
+    adjustmentHorizon)
+% UPDATE_TRADE_VOLUME_ADJUSTMENT
 % Updates trade volumes of surviving replacement relationships toward
-% their market-potential-based target volume.
+% their market-potential-based destination volume.
 %
 % One model period equals one year.
 %
@@ -16,16 +16,16 @@ function nextState = update_trade_recovery( ...
 %
 %   W_new,0
 %
-% and has a market-potential-based target:
+% and has a market-potential-based destination volume:
 %
-%   W_target
+%   W_star
 %
 % If the relationship survives, trade adjusts linearly:
 %
 %   W(a)
 %       = W_new,0
 %         + min(a/H,1)
-%           * (W_target - W_new,0)
+%           * (W_star - W_new,0)
 %
 % where:
 %
@@ -34,17 +34,17 @@ function nextState = update_trade_recovery( ...
 %
 % The adjustment can operate in either direction:
 %
-%   W_target > W_new,0
+%   W_star > W_new,0
 %       -> trade volume grows
 %
-%   W_target < W_new,0
+%   W_star < W_new,0
 %       -> trade volume declines
 %
 % Baseline:
 %
 %   H = 5
 %
-% The target is therefore reached after five surviving years.
+% The destination volume is therefore reached after five surviving years.
 %
 % -------------------------------------------------------------------------
 % TIMING CONVENTION
@@ -63,13 +63,13 @@ nextState = state;
 A = state.A;
 W = state.W;
 
-isRecovering = state.isRecovering;
+isAdjusting = state.isAdjusting;
 
-recoveryAge = state.recoveryAge;
+adjustmentAge = state.adjustmentAge;
 
-recoveryStartWeight = state.recoveryStartWeight;
+adjustmentStartWeight = state.adjustmentStartWeight;
 
-recoveryTargetWeight = state.recoveryTargetWeight;
+adjustmentDestinationWeight = state.adjustmentDestinationWeight;
 
 [N,~,C] = size(W);
 
@@ -105,7 +105,7 @@ for c = 1:C
                 continue;
             end
 
-            if ~isRecovering(i,j,c)
+            if ~isAdjusting(i,j,c)
                 continue;
             end
 
@@ -117,38 +117,38 @@ for c = 1:C
 
             %% Increase relationship age
 
-            recoveryAge(i,j,c) = ...
-                recoveryAge(i,j,c) + 1;
+            adjustmentAge(i,j,c) = ...
+                adjustmentAge(i,j,c) + 1;
 
             age = ...
-                recoveryAge(i,j,c);
+                adjustmentAge(i,j,c);
 
             startWeight = ...
-                recoveryStartWeight(i,j,c);
+                adjustmentStartWeight(i,j,c);
 
-            targetWeight = ...
-                recoveryTargetWeight(i,j,c);
+            destinationWeight = ...
+                adjustmentDestinationWeight(i,j,c);
 
             %% Linear adjustment
 
-            recoveryShare = ...
+            adjustmentShare = ...
                 min( ...
-                    age ./ recoveryHorizon, ...
+                    age ./ adjustmentHorizon, ...
                     1);
 
             W(i,j,c) = ...
                 startWeight ...
-                + recoveryShare ...
-                .* (targetWeight - startWeight);
+                + adjustmentShare ...
+                .* (destinationWeight - startWeight);
 
-            %% Target reached
+            %% Destination volume reached
 
-            if age >= recoveryHorizon
+            if age >= adjustmentHorizon
 
                 W(i,j,c) = ...
-                    targetWeight;
+                    destinationWeight;
 
-                isRecovering(i,j,c) = false;
+                isAdjusting(i,j,c) = false;
 
             end
 
@@ -168,12 +168,12 @@ W(~isfinite(W)) = 0;
 
 nextState.W = W;
 
-nextState.isRecovering = isRecovering;
+nextState.isAdjusting = isAdjusting;
 
-nextState.recoveryAge = recoveryAge;
+nextState.adjustmentAge = adjustmentAge;
 
-nextState.recoveryStartWeight = recoveryStartWeight;
+nextState.adjustmentStartWeight = adjustmentStartWeight;
 
-nextState.recoveryTargetWeight = recoveryTargetWeight;
+nextState.adjustmentDestinationWeight = adjustmentDestinationWeight;
 
 end
