@@ -13,7 +13,7 @@ The central mechanism is that exporters continuously evaluate their
 existing trade relationships against alternative import markets.
 Environmental regulation changes the attractiveness of regulated
 importers, causing exporters to adapt their trade relationships. Because
-these adaptations change the network state on which later policy
+these adaptations change the network configuration on which later policy
 interventions operate, different regulatory sequences can generate
 different transition paths even when eventual regulatory coverage is
 identical.
@@ -41,8 +41,8 @@ single historical trade network. Key patterns include:
 -   additional network restructuring after regulatory shocks;
 -   persistence of existing trade relationships because adjustment is
     costly;
--   temporary trade-volume losses following the formation of replacement
-    relationships;
+-   upward, unchanged, or downward trade-volume adjustment following the
+    formation of replacement relationships;
 -   different network trajectories under different policy schedules; and
 -   differences in aggregate embodied deforestation-risk exposure across
     policy schedules.
@@ -56,7 +56,8 @@ changing the timing of regulation.
 
 ### 2.1 Entities
 
-The model contains **30 country agents**.
+The model contains **30 country agents**. Each node has a fixed model ID,
+ISO3 code, and country identity.
 
 All countries can act as both exporters and importers. Roles are
 relationship-specific: in a directed link (i `\rightarrow `{=tex}j),
@@ -64,10 +65,12 @@ country (i) is the exporter and country (j) is the importer.
 
 Self-trade is excluded.
 
-Three countries/markets --- the **EU, UK and US** --- are designated as
-potential regulators. Their regulator identity is fixed throughout the
-simulation, while regulatory exposure depends on the scenario and
-simulation period.
+The **EU, UK and US** are designated as potential regulators. The EU is
+represented by its constituent country nodes, which act collectively as a
+regulatory group, whereas the UK and US are individual country nodes. These
+nodes otherwise follow the same behavioural rules as all other countries.
+Regulator identity is fixed, while regulatory exposure depends on the
+scenario and simulation period.
 
 ### 2.2 Commodity layers
 
@@ -82,14 +85,14 @@ All 30 countries are present in every commodity layer.
 
 One model period represents **one year**.
 
-The simulation runs for **20 periods
+The simulation runs for **20 periods**.
 
 ### 2.3 Node attributes
 
 #### Fixed throughout the simulation
 
 -   **Country identity**
--   **Trade community:** one of five synthetic communities
+-   **Trade group:** one of five synthetic Groups
 -   **Geographic location**
 -   **Regulator identity:** EU, UK, US, or non-regulator
 -   **Commodity-specific deforestation intensity**
@@ -114,25 +117,44 @@ Link-level information includes:
 -   commodity;
 -   active/inactive relationship status;
 -   current trade volume;
--   same-community status, derived from node communities;
+-   same-group status, derived from fixed trade Groups;
 -   bilateral distance, derived from node locations;
 -   regulatory exposure;
--   recovery status;
--   recovery age;
--   initial recovery volume; and
--   recovery target volume.
+-   trade-volume adjustment status;
+-   relationship age;
+-   initial replacement volume; and
+-   destination volume.
 
 ### 2.5 Network state
 
-For each commodity (c) and period (t), the network state contains:
+The time-varying model state is
 
--   (A\^{c,t}): directed adjacency matrix indicating which relationships
-    exist;
--   (W\^{c,t}): trade-volume matrix;
--   relationship recovery information;
--   regulatory exposure; and
--   fixed country and bilateral attributes needed for behavioural
-    decisions.
+$$
+\mathcal{S}_t
+=
+\left\{
+\left(A^{c,t},W^{c,t}\right)_{c\in C},
+\mathcal{J}_t,
+\boldsymbol{\rho}^{t}
+\right\},
+$$
+
+where $A^{c,t}$ and $W^{c,t}$ contain active relationships and realised
+trade volumes, $\mathcal{J}_t$ contains the age and destination volume of
+replacement relationships still undergoing trade-volume adjustment, and
+$\boldsymbol{\rho}^{t}$ records the exogenous regulatory conditions active
+in period $t$. Market Potential is recalculated from $W^{c,t}$ and therefore
+need not be stored separately. Fixed identities, Groups, distances, and
+deforestation intensities are inputs rather than state variables.
+
+$$
+\mathcal{J}_t
+=
+\left\{
+\left(i,j,c,a_{ij}^{c,t},W_{ij}^{c,*}\right):
+i\rightarrow j\text{ is undergoing trade-volume adjustment at }t
+\right\}.
+$$
 
 ### 2.6 Fixed versus changing quantities
 
@@ -145,8 +167,8 @@ For each commodity (c) and period (t), the network state contains:
 
   Country identity  Assigned at setup    Fixed                No change
 
-  Community         One of 5 synthetic   Fixed                No change
-                    communities                               
+  Group             One of 5 synthetic   Fixed                No change
+                    Groups                                     
 
   Geographic        Loaded at setup      Fixed                No change
   location                                                    
@@ -167,16 +189,16 @@ For each commodity (c) and period (t), the network state contains:
 
   Trade volume      Random value between Changing             Changes after
                     2 and 8 on initial                        replacement and
-                    links                                     during recovery
+                    links                                     during adjustment
 
   Relationship      Initial              Changing             New replacement
   status            relationships                             links may enter
-                    established                               recovery
+                    established                               adjustment
 
-  Recovery age      Initial links are    Changing             Increases
-                    not recovering                            annually for
+  Relationship age  Initial links are    Changing             Increases
+                    not adjusting                             annually for
                                                               surviving
-                                                              recovering links
+                                                              adjusting links
 
   Import-market     Calculated from      Changing             Recalculated
   potential         model state                               during simulation
@@ -195,7 +217,7 @@ For each commodity (c) and period (t), the network state contains:
   Local/global      Benchmark parameters Fixed within a run   Do not change
   switching costs                                             within a run
 
-  Recovery horizon  5 years in benchmark Fixed within a run   Does not change
+  Adjustment horizon 5 years in benchmark Fixed within a run  Does not change
                                                               within a run
   -----------------------------------------------------------------------------
 
@@ -213,9 +235,10 @@ The initialization procedure:
 1.  creates 30 country agents;
 2.  assigns fixed country attributes;
 3.  creates the four commodity layers;
-4.  assigns each exporter five outgoing partners per commodity;
+4.  assigns each exporter five outgoing partners per commodity using
+    Group membership and geographic distance;
 5.  assigns initial trade volumes;
-6.  treats all initial relationships as established and not recovering;
+6.  treats all initial relationships as established and not adjusting;
 7.  ensures minimum incoming exposure of the designated regulators; and
 8.  stores the resulting state as the initial network.
 
@@ -224,24 +247,28 @@ The initialization procedure:
 Starting from (N(t)), each annual simulation period follows this
 sequence:
 
-1.  **Calculate market potential.**
-2.  **Evaluate existing relationships and potential partners.**
-3.  **Decide whether to stay or switch.**
-4.  **If switching, determine the relevant local/global adjustment
-    mode.**
-5.  **Select a replacement partner.**
-6.  **Collect all replacement decisions.**
-7.  **Apply replacements synchronously.**
-8.  **Assign the initial trade volume of newly created relationships.**
-9.  **Update recovery of surviving replacement relationships.**
-10. **Calculate model outcomes.**
-11. Store the resulting network as (N(t+1)).
+1.  **Network at $t$ and Market Potential.** Begin from the current network
+    and calculate Market Potential from current trade volumes.
+2.  **Partner evaluation.** Evaluate every current relationship against its
+    feasible alternatives. Active regulation enters as an additional
+    exogenous condition.
+3.  **Stay or switch.** Retain the current relationship or decide to switch.
+4.  **Adjustment mode and partner selection.** If switching, select the local
+    or global candidate pool and choose a new importer using the Softmax rule.
+5.  **Relationship replacement.** Collect all decisions and apply one-for-one
+    replacements synchronously.
+6.  **Initial volume and destination volume.** Assign the displaced volume to
+    the new link and calculate its Market-Potential-based destination volume.
+7.  **Trade-volume adjustment.** Advance surviving replacement relationships
+    along their adjustment paths.
+8.  **Outcomes and network at $t+1$.** Calculate outcomes and store the
+    updated network.
 
 Thus:
 
-**Existing network → evaluation → stay/switch → partner selection →
-synchronous replacement → trade-volume/recovery update → outcomes → next
-network**
+**Network at $t$ → Partner evaluation → stay/switch → partner selection
+→ relationship replacement → trade-volume adjustment → outcomes and
+network at $t+1$**
 
 ### 3.3 Agent activation
 
@@ -251,7 +278,7 @@ then determine whether they trade.
 Instead, the simulation starts from an existing directed trade network.
 Existing exporter--importer relationships are evaluated against
 available replacement partners. Network change therefore occurs through
-the reassessment and replacement of existing relationships.
+Partner evaluation and the replacement of existing relationships.
 
 ### 3.4 Synchronous updating
 
@@ -283,7 +310,7 @@ Regulation is not required for adaptation to occur.
 ### 4.1 Basic principles
 
 The model combines ideas from adaptive trade networks,
-relationship-specific trade frictions, spatial/community structure, and
+relationship-specific trade frictions, spatial and Group structure, and
 importer-side environmental regulation.
 
 Its central behavioural premise is that exporters can redirect trade
@@ -327,7 +354,7 @@ than through a full profit-maximization problem.
 
 Relationship attractiveness reflects:
 
--   trade-community membership;
+-   trade-group membership;
 -   geographic distance;
 -   current trade importance or expected market potential;
 -   switching frictions; and
@@ -358,7 +385,7 @@ Exporters use information represented in the model about:
 
 -   their current relationships;
 -   available candidate importers;
--   community membership;
+-   Group membership;
 -   bilateral distance;
 -   market potential;
 -   relationship characteristics; and
@@ -371,9 +398,13 @@ represented in the model.
 
 Countries interact through directed trade relationships.
 
-Exporter decisions affect other countries by creating or dissolving
-incoming trade links. These changes alter the network state inherited by
-subsequent periods.
+Exporter decisions affect other countries by creating or dissolving incoming
+trade links and changing trade volumes. These changes alter the network
+configuration and Market Potential inherited by subsequent periods. Market
+Potential is an endogenous global variable generated by the current trade
+distribution and fed back into subsequent Partner evaluation and destination
+volumes. Regulation is instead an exogenous global condition determined by
+the policy scenario.
 
 This network feedback is central to the policy-timing mechanism: an
 earlier intervention can change the network on which a later
@@ -383,21 +414,25 @@ intervention operates.
 
 Stochasticity enters through:
 
--   random initialization of trading partners;
+-   stochastic initial partner selection conditional on Group membership and
+    geographic distance;
 -   random initial trade volumes; and
 -   probabilistic partner selection through the Softmax rule in the
     benchmark model.
 
 Simulation results should therefore be evaluated across multiple random
-seeds/initial networks rather than from a single realization.
+seeds/initial networks rather than from a single realization. The complete
+scenario experiment is repeated across 100 independently initialised networks,
+and scenario outcomes are summarised across these replications.
 
 ### 4.10 Collectives
 
-The five trade communities represent persistent groups of countries with
-lower within-community trade frictions.
+The five synthetic trade Groups represent persistent structural affinity and
+lower within-Group trade frictions.
 
-Communities are assigned during initialization and remain fixed. They
-are not emergent communities generated endogenously by the simulation.
+Groups are assigned during initialization independently of geography and
+remain fixed rather than being detected endogenously from the simulated
+network.
 
 ### 4.11 Observation
 
@@ -426,10 +461,11 @@ Initialization produces the initial network.
 
 ### Step 2: Assign fixed agent attributes
 
--   Assign each country to one of five synthetic communities.
+-   Assign each country to one of five synthetic Groups.
 -   Assign geographic location/distance information.
 -   Assign commodity-specific deforestation intensity.
--   Identify EU, UK and US as regulators.
+-   Identify the EU country nodes as a regulatory group and the UK and US as
+    individual regulator nodes.
 
 These characteristics remain fixed during the simulation.
 
@@ -448,31 +484,37 @@ All countries are present in every layer.
 
 -   Each country receives exactly five outgoing partners in each
     commodity layer.
--   Partners are drawn randomly without replacement from the other 29
-    countries.
+-   Initial partners are selected without replacement using the same basic
+    structural logic as later Partner evaluation: same-Group membership
+    increases attractiveness and greater geographic distance reduces it.
+-   Market Potential is not used because it can only be calculated after the
+    initial weighted network has been formed.
 -   Links are directed from exporter to importer.
 
 ### Step 5: Assign initial link attributes
 
 -   Each initial link receives a random trade volume between 2 and 8.
 -   All initial relationships are treated as established.
--   Initial relationships are therefore not in recovery.
+-   Initial relationships are therefore not undergoing trade-volume
+    adjustment.
 
 ### Step 6: Ensure regulator exposure
 
--   EU, UK and US are each guaranteed at least eight incoming links in
-    every commodity layer.
--   Existing links are reassigned if necessary.
--   Reassignment is one-for-one, so each exporter retains five outgoing
-    relationships.
+-   The EU regulatory group, UK node, and US node each receive at least eight
+    incoming links in every commodity layer.
+-   Existing links are minimally reassigned where necessary using the same
+    Group-and-distance logic as the initial partner assignment.
+-   Reassignment is one-for-one and preserves both exporter out-degree and
+    the initial trade volume of the reassigned relationship.
 
 This exposure condition ensures that a regulatory shock has
 relationships on which it can operate.
 
 ### Step 7: Store the initial state
 
-The model stores the adjacency matrix, trade volumes, fixed attributes
-and recovery state.
+The model stores the adjacency and trade-volume matrices, the empty set of
+adjusting relationships, and the initial regulatory conditions. Fixed
+attributes remain separate from the time-varying state.
 
 The resulting state is (N(1)).
 
@@ -489,19 +531,22 @@ Country identities and geographic information are loaded from the model
 data files.
 
 Geographic information is used to construct bilateral distance.
+Bilateral distances are min--max normalised to $[0,1]$ before entering
+Partner evaluation.
 
-### 6.2 Communities
+### 6.2 Groups
 
-Five trade communities are **synthetic and fixed**.
+Five trade Groups are **synthetic and fixed**.
 
 They represent persistent trade frictions or affinity between groups of
 countries and are not intended to reproduce a specific observed
-community partition.
+Group partition.
 
 ### 6.3 Regulator identities
 
-EU, UK and US are designated as the regulating import markets used in
-the policy scenarios.
+The EU country nodes are treated collectively as a regulatory group, while
+the UK and US are individual regulating importer nodes in the policy
+scenarios.
 
 ### 6.4 Deforestation intensity
 
@@ -512,8 +557,8 @@ The current calibration uses:
 -   Trase supply-chain risk information for palm oil and soy; and
 -   FAOSTAT forestry production/forest information for timber and paper.
 
-Raw measures from different sources are normalized within commodity
-layers to a common (\[0,1\]) scale so that they can enter the stylized
+Raw measures from different sources are normalised within commodity
+layers to a common $[0,1]$ scale so that they can enter the stylised
 model on a comparable scale.
 
 ### 6.5 Model input files
@@ -532,34 +577,108 @@ Current model inputs include:
 
 ### 7.1 Market potential
 
-For each exporter and potential importer, the model calculates a
-normalized measure of expected market attractiveness.
+For importer $k$ in commodity $c$, total received trade and normalised Market
+Potential are
 
-This quantity is used when evaluating potential replacement partners.
+$$
+M_k^{c,t}=\sum_i W_{ik}^{c,t},
+\qquad
+\widehat{w}_k^{c,t}
+=
+\frac{M_k^{c,t}}{\max_m M_m^{c,t}}.
+$$
+
+Market Potential is an endogenous global variable calculated from the current
+commodity-specific network. It enters potential-partner evaluation and, after
+replacement, determines the destination volume of the new relationship.
+Exporter decisions change the trade distribution and therefore update Market
+Potential in the following period.
 
 ### 7.2 Partner score
 
-Current and potential relationships are evaluated using a common score
-structure.
+Current and potential relationships use the same score structure. For a
+current relationship,
 
-The benchmark score combines:
+Same-Group membership is defined by
 
--   same-community advantage;
--   normalized geographic distance;
--   realized trade importance for existing relationships or expected
-    market potential for potential relationships; and
--   a regulatory penalty when the importer is policy-exposed.
+$$
+\phi_{ij}
+=
+\mathbf{1}\!\left[\kappa(i)=\kappa(j)\right].
+$$
 
-The community, distance and trade components enter with equal weight
+$$
+w_{ij}^{c,t}
+=
+\frac{W_{ij}^{c,t}}
+{\sum_{m:A_{im}^{c,t}=1}W_{im}^{c,t}},
+\qquad
+S_{ij}^{c,t}
+=
+\phi_{ij}-d_{ij}+w_{ij}^{c,t}-p\rho_j^t.
+$$
+
+For each feasible alternative $k\in\mathcal{K}_i^{c,t}$,
+
+$$
+\widehat{S}_{ik}^{c,t}
+=
+\phi_{ik}-d_{ik}+\widehat{w}_k^{c,t}-p\rho_k^t.
+$$
+
+Thus, current relationships use realised trade importance, whereas potential
+relationships use expected Market Potential. Regulation affects both through
+the importer-specific penalty when active.
+
+The regulatory indicator satisfies $\rho_j^t\in\{0,1\}$, and the same
+benchmark penalty $p=0.50$ applies to every regulated importer. Holding this
+penalty constant isolates policy timing from differences in regulatory
+stringency.
+
+The Group, distance and trade components enter with equal weight
 after normalization.
 
 No additional component-specific weighting parameters are used in the
 benchmark specification.
 
+A feasible alternative importer is neither the exporter itself nor an existing
+partner of that exporter in the relevant commodity layer. It must have positive
+Market Potential and must not already be reserved for another replacement by
+the same exporter during the current period. If no feasible replacement exists,
+the current relationship is retained.
+
 ### 7.3 Stay/switch decision
 
 For an existing relationship, the exporter compares the current
 relationship score with the opportunity value of alternatives.
+
+The local and global opportunity values are
+
+$$
+V_{i,L}^{c,t}
+=
+\frac{1}{\beta}
+\log\left(
+\sum_{k\in\mathcal{L}_i^{c,t}}
+\exp\left(\beta\widehat{S}_{ik}^{c,t}\right)
+\right)-e_L,
+$$
+
+$$
+V_{i,G}^{c,t}
+=
+\frac{1}{\beta}
+\log\left(
+\sum_{k\in\mathcal{G}_i^{c,t}}
+\exp\left(\beta\widehat{S}_{ik}^{c,t}\right)
+\right)-e_G,
+\qquad
+V_i^{c,t}=\max\left\{V_{i,L}^{c,t},V_{i,G}^{c,t}\right\}.
+$$
+
+If either candidate set is empty, its opportunity value is unavailable and the
+available set determines the comparison. If both sets are empty, the current
+relationship is retained.
 
 -   **Stay** when the current relationship is at least as attractive as
     the alternative opportunity value.
@@ -567,14 +686,17 @@ relationship score with the opportunity value of alternatives.
 
 Ties are resolved in favour of retaining the existing relationship.
 
+Formally, the exporter stays if $S_{ij}^{c,t}\geq V_i^{c,t}$ and switches if
+$S_{ij}^{c,t}<V_i^{c,t}$.
+
 No additional persistence threshold is imposed.
 
 ### 7.4 Local versus global adjustment
 
 Potential replacement partners are separated into:
 
--   **local candidates:** countries in the exporter's community; and
--   **global candidates:** countries outside the exporter's community.
+-   **local candidates:** countries in the exporter's Group; and
+-   **global candidates:** countries outside the exporter's Group.
 
 The model compares the opportunity values of the local and global
 candidate sets.
@@ -582,7 +704,17 @@ candidate sets.
 The higher-valued adjustment mode determines the candidate pool used for
 partner selection.
 
+$$
+\mathcal{C}_i^{c,t}
+=
+\begin{cases}
+\mathcal{L}_i^{c,t}, & V_{i,L}^{c,t}\geq V_{i,G}^{c,t},\\
+\mathcal{G}_i^{c,t}, & V_{i,G}^{c,t}>V_{i,L}^{c,t}.
+\end{cases}
+$$
+
 Global adjustment carries a higher switching cost than local adjustment.
+The benchmark values are $e_L=0.10$ and $e_G=0.20$.
 
 ### 7.5 Partner selection
 
@@ -592,7 +724,16 @@ choice rule.
 Higher-scoring alternatives have a higher probability of being selected,
 but the highest-scoring alternative is not chosen with certainty.
 
-The parameter (`\beta`{=tex}) controls choice sensitivity.
+The parameter $\beta$ controls choice sensitivity. Its benchmark value is
+$\beta=4$.
+
+$$
+P_{ik}^{c,t}
+=
+\frac{\exp\left(\beta\widehat{S}_{ik}^{c,t}\right)}
+{\sum_{m\in\mathcal{C}_i^{c,t}}
+\exp\left(\beta\widehat{S}_{im}^{c,t}\right)}.
+$$
 
 ### 7.6 Replacement
 
@@ -606,18 +747,43 @@ If exporter (i) replaces importer (j) with importer (k):
 
 All replacements decided during a period are applied synchronously.
 
+$$
+A_{ij}^{c,t+1}=0,
+\qquad
+A_{ik}^{c,t+1}=1.
+$$
+
 ### 7.7 Initial volume of replacement relationships
 
-A new relationship begins with a fraction of the trade volume of the
-relationship it replaces.
+A new relationship initially preserves the realised volume of the relationship
+it replaces:
 
-The initial volume depends on the displaced relationship's realized
-trade volume and the selected importer's normalized market potential.
+$$
+W_{ik}^{c,0}=W_{ij}^{c,t}.
+$$
 
-The displaced relationship's pre-switch volume becomes the recovery
-target.
+Its destination volume depends on the difference between the Market Potential
+of the new and replaced importers:
 
-### 7.8 Trade-volume recovery
+$$
+W_{ik}^{c,*}
+=
+W_{ij}^{c,t}
+\left[
+1+\left(\widehat{w}_k^{c,t}-\widehat{w}_j^{c,t}\right)
+\right].
+$$
+
+The destination volume is higher, unchanged, or lower when the new importer's
+Market Potential is respectively higher than, equal to, or lower than that of
+the replaced importer.
+
+Because realised trade volumes are non-negative and
+$\widehat{w}_k^{c,t},\widehat{w}_j^{c,t}\in[0,1]$, the multiplicative factor
+$1+(\widehat{w}_k^{c,t}-\widehat{w}_j^{c,t})$ lies in $[0,2]$. The destination
+volume is therefore non-negative.
+
+### 7.8 Trade-volume adjustment
 
 New replacement relationships enter the new network at **relationship
 age zero**.
@@ -626,14 +792,24 @@ Relationship age is distinct from simulation time: the simulation can
 start at (t=1) while a relationship created during any (t
 `\rightarrow `{=tex}t+1) transition starts with age (0).
 
-If a replacement relationship survives, its trade volume recovers
-linearly toward the displaced relationship's pre-switch trade volume.
+If a replacement relationship survives, its trade volume adjusts linearly
+from its initial volume towards its destination volume:
 
-The benchmark recovery horizon is five years.
+$$
+W_{ik}^{c}(a)
+=
+W_{ik}^{c,0}
++
+\min\left(\frac{a}{H},1\right)
+\left(W_{ik}^{c,*}-W_{ik}^{c,0}\right).
+$$
+
+The benchmark adjustment horizon is $H=5$ years.
 
 A link created in the current transition does not immediately receive an
-age-one recovery increment. If it survives to the next annual
-transition, its recovery age increases from 0 to 1.
+age-one adjustment increment. If it survives to the next annual
+transition, its relationship age increases from 0 to 1. It reaches
+$W_{ik}^{c,*}$ after $H$ surviving years.
 
 ### 7.9 Regulatory exposure
 
@@ -643,15 +819,22 @@ importer receive a regulatory penalty in exporter evaluation.
 The policy therefore changes relative destination attractiveness rather
 than directly forcing exporters to dissolve relationships.
 
+Regulation is an exogenous global condition: scenario-specific activation
+periods determine $\rho_j^t$, and exporter decisions cannot change them. This
+distinguishes regulation from endogenous Market Potential.
+
 ### 7.10 Policy scenarios
 
 The benchmark experiment contains five scenarios:
 
 -   **Baseline:** no regulation.
--   **Early mover:** EU regulation begins first.
--   **Sequential:** EU, UK and US regulate sequentially.
--   **Coordinated:** EU, UK and US regulate simultaneously.
--   **Delayed coordination:** EU moves first and UK/US join later.
+-   **Early mover:** EU regulation begins at $t=6$; the UK and US remain
+    unregulated.
+-   **Sequential:** the EU regulates at $t=6$, the UK at $t=10$, and the US at
+    $t=14$.
+-   **Coordinated:** the EU, UK and US regulate simultaneously at $t=6$.
+-   **Delayed coordination:** the EU regulates at $t=6$ and the UK and US at
+    $t=12$.
 
 The policy-timing experiment changes the regulatory schedule while
 keeping the behavioural model and other benchmark parameters fixed.
@@ -665,6 +848,13 @@ intensity.
 Aggregate environmental risk is obtained by summing exposure across
 active relationships and commodity layers.
 
+$$
+R_t
+=
+\sum_{c\in C}\sum_{i=1}^{N}\sum_{j=1}^{N}
+W_{ij}^{c,t}\delta_{ic}.
+$$
+
 The resulting quantity should be interpreted as a **relative embodied
 deforestation-risk exposure measure**, not as a forecast of physical
 hectares deforested.
@@ -673,6 +863,16 @@ hectares deforested.
 
 The model also records a network/exporter fitness measure representing
 the attractiveness/quality of the realized network configuration.
+
+$$
+F_i^{c,t}
+=
+\sum_{j:A_{ij}^{c,t}=1}w_{ij}^{c,t}S_{ij}^{c,t},
+\qquad
+F_t
+=
+\sum_{c\in C}\sum_{i=1}^{N}F_i^{c,t}.
+$$
 
 
 ------------------------------------------------------------------------
@@ -690,7 +890,8 @@ mechanisms to clarify the role of each component.
                                                   retain or replace
                                                   relationships without
                                                   regulation, switching
-                                                  costs, recovery, or
+                                                  costs, trade-volume
+                                                  adjustment, or
                                                   probabilistic partner
                                                   choice.
 
@@ -700,8 +901,8 @@ mechanisms to clarify the role of each component.
   M2                      Switching frictions     Adds local and global
                                                   switching costs.
 
-  M3                      Trade-volume recovery   Adds gradual rebuilding
-                                                  of trade volume after
+  M3                      Trade-volume            Adds gradual adjustment
+                          adjustment              of trade volume after
                                                   replacement.
 
   M4                      Regulation              Adds the regulatory
