@@ -1,0 +1,2 @@
+commodity,nInitialLinks,nPredictedSwitch,predictedSwitchShare,meanCurrentScore,meanOpportunityValue,meanScoreGap,medianScoreGap,meanCurrentDistance,meanBestAlternativeDistance,shareCurrentSameCommunity,shareBestAlternativeSameCommunity,meanCurrentTradeShare,meanBestAlternativeMarketPotential
+palm_oil,150,141,0.94,0.249998676843785,1.20952236382022,0.959523686976434,1.15554194454264,0.283334656489548,0.210591684832105,0.333333333333333,1,0.2,0.520114048652324
