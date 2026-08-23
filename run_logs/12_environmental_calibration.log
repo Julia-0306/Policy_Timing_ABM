@@ -1,0 +1,27 @@
+
+Environmental multiplier = 0.75
+
+Environmental multiplier = 1.00
+
+Environmental multiplier = 1.25
+    delta_multiplier         scenario_id              scenario_name         final_fitness    final_risk    total_switches
+    ________________    ______________________    ______________________    _____________    __________    ______________
+
+          0.75          "baseline"                "Baseline"                   92.961          399.16           4966     
+          0.75          "early_mover"             "Early Mover"                54.477           356.6           6713     
+          0.75          "sequential"              "Sequential"                 48.758           343.1           6734     
+          0.75          "coordinated"             "Coordinated"                50.666          339.54           6582     
+          0.75          "delayed_coordination"    "Delayed Coordination"       49.111          341.91           6689     
+             1          "baseline"                "Baseline"                   92.961          419.07           4966     
+             1          "early_mover"             "Early Mover"                54.477           374.9           6713     
+             1          "sequential"              "Sequential"                 48.758          361.24           6734     
+             1          "coordinated"             "Coordinated"                50.666          357.49           6582     
+             1          "delayed_coordination"    "Delayed Coordination"       49.111          359.65           6689     
+          1.25          "baseline"                "Baseline"                   92.961          438.98           4966     
+          1.25          "early_mover"             "Early Mover"                54.477          393.19           6713     
+          1.25          "sequential"              "Sequential"                 48.758          379.38           6734     
+          1.25          "coordinated"             "Coordinated"                50.666          375.43           6582     
+          1.25          "delayed_coordination"    "Delayed Coordination"       49.111           377.4           6689     
+
+
+Environmental-calibration robustness complete.

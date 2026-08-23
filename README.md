@@ -74,12 +74,12 @@ matlab -batch "run('main.m')"
 The benchmark simulation compares five policy scenarios:
 
 1. **Baseline:** no regulation.
-2. **Early mover:** EU regulates from \(t=6\).
-3. **Sequential:** EU at \(t=6\), UK at \(t=10\), US at \(t=14\).
-4. **Coordinated:** EU, UK, and US regulate simultaneously at \(t=6\).
-5. **Delayed coordination:** EU at \(t=6\), UK and US at \(t=12\).
+2. **Early mover:** EU regulates from $t=6$.
+3. **Sequential:** EU at $t=6$, UK at $t=10$, US at $t=14$.
+4. **Coordinated:** EU, UK, and US regulate simultaneously at $t=6$.
+5. **Delayed coordination:** EU at $t=6$, UK and US at $t=12$.
 
-One model period corresponds to one year and the simulation horizon is \(T=20\).
+One model period corresponds to one year and the simulation horizon is $T=20$.
 
 The main outputs are:
 
@@ -101,7 +101,7 @@ beta  = 4
 H     = 5
 ```
 
-where \(p\) is the regulatory penalty, \(e_L\) and \(e_G\) are local and global switching costs, \(\beta\) controls softmax choice sensitivity, and \(H\) is the trade-volume recovery horizon.
+where $p$ is the regulatory penalty, $e_L$ and $e_G$ are local and global switching costs, $\beta$ enters both inclusive opportunity valuation and softmax partner selection, and $H$ is the trade-volume adjustment horizon.
 
 The final model does not use an `eta` adjustment-speed parameter.
 
@@ -109,40 +109,52 @@ The final model does not use an `eta` adjustment-speed parameter.
 
 The model contains 30 countries and four commodity layers: palm oil, soy, timber, and paper. All countries participate in all four layers.
 
-At \(t=1\), each exporter is assigned five partners per commodity layer, drawn randomly without replacement from all other countries. Initial trade weights are drawn uniformly from \([2,8]\).
+At $t=1$, each exporter is assigned five partners per commodity layer. Partners are sampled without replacement using the initialization score $S_{ij}^{\mathrm{init}}=\phi_{ij}-d_{ij}$, so same-Group membership raises and geographic distance lowers initial attractiveness. Initial trade weights are drawn uniformly from $[2,8]$.
 
-Community membership and geographic distance do **not** determine the initial topology. They enter only during subsequent partner evaluation and network adaptation.
+Market Potential is not used during initialization because it can only be calculated after the initial weighted network has been formed.
 
-The EU, UK, and US are each guaranteed at least eight incoming links per commodity layer at \(t=1\). Where necessary, links are reassigned one-for-one, preserving exporter out-degree and initial total trade volume.
+The EU, UK, and US are each guaranteed at least eight incoming links per commodity layer at $t=1$. Where necessary, links are reassigned one-for-one, preserving exporter out-degree and initial total trade volume.
 
-Initial relationships are treated as established relationships and do not begin in recovery.
+Initial relationships are treated as established relationships and do not begin in trade-volume adjustment.
 
 ## 5. Model logic
 
 In each period, exporters evaluate existing and potential trading relationships according to:
 
-- community membership;
+- Group membership;
 - geographic distance;
 - trade importance or expected market potential;
 - regulatory exposure.
 
 Exporters either retain an existing relationship or replace it one-for-one. Switching can occur locally or globally, with global switching carrying a higher cost. Replacement partners are selected using a softmax choice rule.
 
-New replacement relationships initially carry only part of the displaced trade volume. Conditional on survival, they recover linearly toward the pre-switch volume over \(H\) years.
+New replacement relationships initially preserve the displaced trade volume:
+
+```math
+W_{ik}^{c,0}=W_{ij}^{c,t}.
+```
+
+Their destination volume is
+
+```math
+W_{ik}^{c,*}=W_{ij}^{c,t}\left[1+\left(\widehat{w}_k^{c,t}-\widehat{w}_j^{c,t}\right)\right].
+```
+
+Conditional on survival, trade volume adjusts linearly from $W_{ik}^{c,0}$ to $W_{ik}^{c,*}$ over $H$ years.
 
 Environmental risk is calculated from realised trade volume and exporter–commodity-specific deforestation-risk intensity:
 
-\[
+```math
 r^{c,t}_{ij}=W^{c,t}_{ij}\delta_{ic},
-\]
+```
 
 with aggregate exposure
 
-\[
+```math
 R_t=\sum_{c,i,j}r^{c,t}_{ij}.
-\]
+```
 
-Deforestation intensities are normalized to \([0,1]\) within commodity layers and should be interpreted as **relative deforestation-risk exposure**, not hectares of deforestation.
+Deforestation intensities are normalized to $[0,1]$ within commodity layers and should be interpreted as **relative deforestation-risk exposure**, not hectares of deforestation.
 
 ## 6. Robustness and falsification tests
 
@@ -154,7 +166,7 @@ robustness/
 
 They cover:
 
-- 100 initial-network realisations and recovery horizons \(H\in\{3,5,7\}\);
+- 100 initial-network realisations and adjustment horizons $H\in\{3,5,7\}$;
 - regulatory-penalty sensitivity;
 - switching-cost sensitivity;
 - choice-sensitivity robustness;
@@ -205,7 +217,11 @@ To reproduce the reported results, do not modify the random seeds, parameter val
 
 The model is designed as a **mechanism-based policy experiment**.
 
-Network topology and trade communities are synthetic. Geography, regulator identities, and deforestation-risk intensities provide empirical or semi-empirical grounding.
+Network topology and trade Groups are synthetic. Geography, regulator identities, and deforestation-risk intensities provide empirical or semi-empirical grounding.
+
+## 10. Bundled results
+
+The result files included in this archive were generated before the opportunity-value implementation was aligned with the manuscript's log-sum-exp equation. They are retained only as legacy outputs and must not be used as final manuscript results. Rerun `main.m` and the robustness scripts with the current code before reporting numerical results.
 
 The model is therefore intended to study how policy timing affects adaptive network dynamics, rather than to reproduce or forecast observed bilateral trade.
 

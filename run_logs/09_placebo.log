@@ -1,0 +1,139 @@
+
+============================================================
+ Deforestation-Intensity Permutation Placebo
+============================================================
+
+Replication 1/100
+Replication 2/100
+Replication 3/100
+Replication 4/100
+Replication 5/100
+Replication 6/100
+Replication 7/100
+Replication 8/100
+Replication 9/100
+Replication 10/100
+Replication 11/100
+Replication 12/100
+Replication 13/100
+Replication 14/100
+Replication 15/100
+Replication 16/100
+Replication 17/100
+Replication 18/100
+Replication 19/100
+Replication 20/100
+Replication 21/100
+Replication 22/100
+Replication 23/100
+Replication 24/100
+Replication 25/100
+Replication 26/100
+Replication 27/100
+Replication 28/100
+Replication 29/100
+Replication 30/100
+Replication 31/100
+Replication 32/100
+Replication 33/100
+Replication 34/100
+Replication 35/100
+Replication 36/100
+Replication 37/100
+Replication 38/100
+Replication 39/100
+Replication 40/100
+Replication 41/100
+Replication 42/100
+Replication 43/100
+Replication 44/100
+Replication 45/100
+Replication 46/100
+Replication 47/100
+Replication 48/100
+Replication 49/100
+Replication 50/100
+Replication 51/100
+Replication 52/100
+Replication 53/100
+Replication 54/100
+Replication 55/100
+Replication 56/100
+Replication 57/100
+Replication 58/100
+Replication 59/100
+Replication 60/100
+Replication 61/100
+Replication 62/100
+Replication 63/100
+Replication 64/100
+Replication 65/100
+Replication 66/100
+Replication 67/100
+Replication 68/100
+Replication 69/100
+Replication 70/100
+Replication 71/100
+Replication 72/100
+Replication 73/100
+Replication 74/100
+Replication 75/100
+Replication 76/100
+Replication 77/100
+Replication 78/100
+Replication 79/100
+Replication 80/100
+Replication 81/100
+Replication 82/100
+Replication 83/100
+Replication 84/100
+Replication 85/100
+Replication 86/100
+Replication 87/100
+Replication 88/100
+Replication 89/100
+Replication 90/100
+Replication 91/100
+Replication 92/100
+Replication 93/100
+Replication 94/100
+Replication 95/100
+Replication 96/100
+Replication 97/100
+Replication 98/100
+Replication 99/100
+Replication 100/100
+
+Checkpoint saved.
+
+Placebo permutation test complete.
+
+         scenario_id              scenario_name         GroupCount    mean_final_risk_original    std_final_risk_original    median_final_risk_original    min_final_risk_original    max_final_risk_original    mean_final_risk_permuted    std_final_risk_permuted    median_final_risk_permuted    min_final_risk_permuted    max_final_risk_permuted    mean_delta_risk_permutation_minus_original    std_delta_risk_permutation_minus_original    median_delta_risk_permutation_minus_original    min_delta_risk_permutation_minus_original    max_delta_risk_permutation_minus_original
+    ______________________    ______________________    __________    ________________________    _______________________    __________________________    _______________________    _______________________    ________________________    _______________________    __________________________    _______________________    _______________________    __________________________________________    _________________________________________    ____________________________________________    _________________________________________    _________________________________________
+
+    "baseline"                "Baseline"                   100                 409.88                     14.727                       409.32                      361.68                     446.09                      408.42                     15.468                       409.46                      373.26                     438.61                              -1.4621                                       15.135                                         -4.448                                        -33.092                                      28.467                  
+    "coordinated"             "Coordinated"                100                 382.48                     16.571                       382.02                      335.13                     426.49                      379.19                     16.457                       378.35                      340.88                     421.51                              -3.2913                                        14.08                                        -3.3679                                        -38.402                                       36.38                  
+    "delayed_coordination"    "Delayed Coordination"       100                 381.55                     17.538                       383.35                      334.21                     425.61                      378.14                     16.586                        378.9                      335.65                     422.74                              -3.4141                                       14.507                                        -4.6287                                        -38.811                                      25.138                  
+    "early_mover"             "Early Mover"                100                  388.4                     16.966                       387.88                      342.41                     433.03                      383.81                     15.645                       385.08                      342.43                     419.98                              -4.5906                                       15.116                                        -4.5251                                         -38.18                                      28.415                  
+    "sequential"              "Sequential"                 100                 380.24                     16.685                       382.13                      330.33                     414.92                      376.68                     16.184                       374.58                      341.63                     417.62                              -3.5645                                       15.437                                        -4.1104                                        -41.416                                      33.321                  
+
+         scenario_id          GroupCount    mean_delta_final_risk_vs_permuted_baseline    std_delta_final_risk_vs_permuted_baseline    median_delta_final_risk_vs_permuted_baseline    min_delta_final_risk_vs_permuted_baseline    max_delta_final_risk_vs_permuted_baseline
+    ______________________    __________    __________________________________________    _________________________________________    ____________________________________________    _________________________________________    _________________________________________
+
+    "baseline"                   100                               0                                            0                                              0                                              0                                           0                  
+    "coordinated"                100                         -29.223                                       13.553                                        -28.413                                        -61.562                                      13.869                  
+    "delayed_coordination"       100                         -30.276                                       13.973                                        -29.792                                        -64.179                                      11.643                  
+    "early_mover"                100                         -24.605                                       13.115                                        -23.174                                        -61.789                                      7.3099                  
+    "sequential"                 100                         -31.738                                       13.586                                        -30.841                                        -74.595                                      -2.243                  
+
+     lowest_risk_scenario     GroupCount    Percent
+    ______________________    __________    _______
+
+    "coordinated"                 33          33   
+    "delayed_coordination"        24          24   
+    "early_mover"                  4           4   
+    "sequential"                  39          39   
+
+
+Results saved in:
+/Users/juliagonzalez/Documents/PhD/Chapter 2/Github_ABM/Policy_Timing_ABM/results/robustness/placebo_deforestation

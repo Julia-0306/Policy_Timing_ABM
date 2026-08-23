@@ -98,21 +98,21 @@ function state = initialize_network(data)
 % layer.
 %
 % -------------------------------------------------------------------------
-% TRADE-RECOVERY STATE
+% TRADE-ADJUSTMENT STATE
 % -------------------------------------------------------------------------
 %
 % Relationships present at t = 1 are established relationships and are not
-% in recovery.
+% in adjustment.
 %
 % Replacement relationships formed during the simulation can subsequently
-% enter the recovery process.
+% enter the adjustment process.
 %
 % State arrays:
 %
-%       isRecovering
-%       recoveryAge
-%       recoveryStartWeight
-%       recoveryTargetWeight
+%       isAdjusting
+%       adjustmentAge
+%       adjustmentStartWeight
+%       adjustmentDestinationWeight
 %
 % All four are initialized to zero/false.
 
@@ -747,26 +747,26 @@ end
 
 
 %% ------------------------------------------------------------------------
-% Recovery-state arrays
+% Adjustment-state arrays
 %% ------------------------------------------------------------------------
 %
 % All relationships present at t = 1 are established.
 %
-% They therefore begin outside the recovery process.
+% They therefore begin outside the adjustment process.
 
-isRecovering = ...
+isAdjusting = ...
     false(N,N,C);
 
 
-recoveryAge = ...
+adjustmentAge = ...
     zeros(N,N,C);
 
 
-recoveryStartWeight = ...
+adjustmentStartWeight = ...
     zeros(N,N,C);
 
 
-recoveryTargetWeight = ...
+adjustmentDestinationWeight = ...
     zeros(N,N,C);
 
 
@@ -810,22 +810,22 @@ state.commodity_names = ...
     data.commodity_names;
 
 
-%% Recovery state
+%% Adjustment state
 
-state.isRecovering = ...
-    isRecovering;
-
-
-state.recoveryAge = ...
-    recoveryAge;
+state.isAdjusting = ...
+    isAdjusting;
 
 
-state.recoveryStartWeight = ...
-    recoveryStartWeight;
+state.adjustmentAge = ...
+    adjustmentAge;
 
 
-state.recoveryTargetWeight = ...
-    recoveryTargetWeight;
+state.adjustmentStartWeight = ...
+    adjustmentStartWeight;
+
+
+state.adjustmentDestinationWeight = ...
+    adjustmentDestinationWeight;
 
 
 end

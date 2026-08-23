@@ -4,17 +4,13 @@
 % MODEL FLOW
 %
 % 1. Network at time t
-% 2. Regulatory shock
-% 3. Partner scoring
-% 4. Value of potential relationships
-% 5. Stay or switch
-% 6. If switch: local/global adjustment mode
-% 7. Partner selection
-% 8. Form new relationship
-% 9. Establish network at t+1
-% 10. Trade-volume recovery of surviving replacement relationships
-% 11. Economic and environmental outcomes
-% 12. Next regulatory shock acts on the adapted network
+% 2. Partner evaluation, including regulation when active
+% 3. Stay or switch
+% 4. Adjustment mode and partner selection
+% 5. Relationship replacement
+% 6. Initial volume and destination volume
+% 7. Trade-volume adjustment
+% 8. Outcomes and network at t+1
 %
 % IMPORTANT:
 % The behavioral logic is implemented in src/.
@@ -105,27 +101,28 @@ assert( ...
 
 %% Choice sensitivity
 %
-% Used only for softmax partner selection.
+% Used for inclusive opportunity values and softmax partner selection.
 
 params.beta = 4.0;
 
 %% ------------------------------------------------------------------------
-% TRADE-VOLUME RECOVERY HORIZON
+% TRADE-VOLUME ADJUSTMENT HORIZON
 %% ------------------------------------------------------------------------
 %
 % One model period = one year.
 %
 % Literature-guided baseline assumption:
 %
-% A newly formed replacement relationship recovers linearly toward the
-% pre-switch trade volume over five years, conditional on surviving.
+% A newly formed replacement relationship adjusts linearly toward its
+% Market-Potential-based destination volume over five years, conditional
+% on surviving.
 %
-% A link created at age 0 receives its first recovery increment one year
-% later and reaches the pre-switch target at age 5.
+% A link created at age 0 receives its first adjustment increment one year
+% later and reaches its destination volume at age 5.
 %
 % This replaces the previous eta-based adjustment mechanism.
 
-params.recoveryHorizon = 5;
+params.adjustmentHorizon = 5;
 
 %% ------------------------------------------------------------------------
 % Initialize synthetic trade network
@@ -239,7 +236,7 @@ finalRisk = ...
 finalTrade = ...
     zeros(nScenarios,1);
 
-finalRecoveringLinks = ...
+finalAdjustingLinks = ...
     zeros(nScenarios,1);
 
 totalSwitches = ...
@@ -274,8 +271,8 @@ for s = 1:nScenarios
     finalTrade(s) = ...
         r.totalTrade(end);
 
-    finalRecoveringLinks(s) = ...
-        r.numRecoveringLinks(end);
+    finalAdjustingLinks(s) = ...
+        r.numAdjustingLinks(end);
 
     totalSwitches(s) = ...
         sum(r.numSwitches);
@@ -295,7 +292,7 @@ summaryTable = ...
         finalFitness, ...
         finalRisk, ...
         finalTrade, ...
-        finalRecoveringLinks, ...
+        finalAdjustingLinks, ...
         totalSwitches, ...
         localSwitches, ...
         globalSwitches);
@@ -335,7 +332,7 @@ fprintf( ...
 % removed.
 %
 % A conceptually relevant replacement robustness analysis is the assumed
-% relationship-recovery horizon, for example:
+% trade-volume adjustment horizon, for example:
 %
 %   H = 3 years
 %   H = 5 years   [baseline]
