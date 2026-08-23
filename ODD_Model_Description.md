@@ -60,8 +60,8 @@ The model contains **30 country agents**. Each node has a fixed model ID,
 ISO3 code, and country identity.
 
 All countries can act as both exporters and importers. Roles are
-relationship-specific: in a directed link (i `\rightarrow `{=tex}j),
-country (i) is the exporter and country (j) is the importer.
+relationship-specific: in a directed link $i\rightarrow j$, country $i$ is
+the exporter and country $j$ is the importer.
 
 Self-trade is excluded.
 
@@ -112,8 +112,8 @@ specific commodity layer.
 
 Link-level information includes:
 
--   exporter (i);
--   importer (j);
+-   exporter $i$;
+-   importer $j$;
 -   commodity;
 -   active/inactive relationship status;
 -   current trade volume;
@@ -129,7 +129,7 @@ Link-level information includes:
 
 The time-varying model state is
 
-$$
+```math
 \mathcal{S}_t
 =
 \left\{
@@ -137,7 +137,7 @@ $$
 \mathcal{J}_t,
 \boldsymbol{\rho}^{t}
 \right\},
-$$
+```
 
 where $A^{c,t}$ and $W^{c,t}$ contain active relationships and realised
 trade volumes, $\mathcal{J}_t$ contains the age and destination volume of
@@ -147,14 +147,14 @@ in period $t$. Market Potential is recalculated from $W^{c,t}$ and therefore
 need not be stored separately. Fixed identities, Groups, distances, and
 deforestation intensities are inputs rather than state variables.
 
-$$
+```math
 \mathcal{J}_t
 =
 \left\{
 \left(i,j,c,a_{ij}^{c,t},W_{ij}^{c,*}\right):
 i\rightarrow j\text{ is undergoing trade-volume adjustment at }t
 \right\}.
-$$
+```
 
 ### 2.6 Fixed versus changing quantities
 
@@ -212,7 +212,7 @@ $$
 
   Softmax           Benchmark parameter  Fixed within a run   Does not change
   sensitivity                                                 within a run
-  (`\beta`{=tex})                                             
+  ($\beta$)                                                   
 
   Local/global      Benchmark parameters Fixed within a run   Do not change
   switching costs                                             within a run
@@ -244,7 +244,7 @@ The initialization procedure:
 
 ### 3.2 Annual simulation sequence
 
-Starting from (N(t)), each annual simulation period follows this
+Starting from $N(t)$, each annual simulation period follows this
 sequence:
 
 1.  **Network at $t$ and Market Potential.** Begin from the current network
@@ -285,9 +285,9 @@ Partner evaluation and the replacement of existing relationships.
 Replacement decisions are **synchronous**.
 
 All stay/switch and partner-selection decisions are based on the current
-network (N(t)). The network is not modified immediately after each
+network $N(t)$. The network is not modified immediately after each
 individual exporter decision. Once decisions have been collected,
-replacements are applied to produce (N(t+1)).
+replacements are applied to produce $N(t+1)$.
 
 This prevents the arbitrary order in which agents are processed within a
 period from directly determining the decisions of later agents in that
@@ -516,7 +516,7 @@ The model stores the adjacency and trade-volume matrices, the empty set of
 adjusting relationships, and the initial regulatory conditions. Fixed
 attributes remain separate from the time-varying state.
 
-The resulting state is (N(1)).
+The resulting state is $N(1)$.
 
 ------------------------------------------------------------------------
 
@@ -580,13 +580,13 @@ Current model inputs include:
 For importer $k$ in commodity $c$, total received trade and normalised Market
 Potential are
 
-$$
+```math
 M_k^{c,t}=\sum_i W_{ik}^{c,t},
 \qquad
 \widehat{w}_k^{c,t}
 =
 \frac{M_k^{c,t}}{\max_m M_m^{c,t}}.
-$$
+```
 
 Market Potential is an endogenous global variable calculated from the current
 commodity-specific network. It enters potential-partner evaluation and, after
@@ -601,13 +601,13 @@ current relationship,
 
 Same-Group membership is defined by
 
-$$
+```math
 \phi_{ij}
 =
 \mathbf{1}\!\left[\kappa(i)=\kappa(j)\right].
-$$
+```
 
-$$
+```math
 w_{ij}^{c,t}
 =
 \frac{W_{ij}^{c,t}}
@@ -616,15 +616,15 @@ w_{ij}^{c,t}
 S_{ij}^{c,t}
 =
 \phi_{ij}-d_{ij}+w_{ij}^{c,t}-p\rho_j^t.
-$$
+```
 
 For each feasible alternative $k\in\mathcal{K}_i^{c,t}$,
 
-$$
+```math
 \widehat{S}_{ik}^{c,t}
 =
 \phi_{ik}-d_{ik}+\widehat{w}_k^{c,t}-p\rho_k^t.
-$$
+```
 
 Thus, current relationships use realised trade importance, whereas potential
 relationships use expected Market Potential. Regulation affects both through
@@ -654,7 +654,7 @@ relationship score with the opportunity value of alternatives.
 
 The local and global opportunity values are
 
-$$
+```math
 V_{i,L}^{c,t}
 =
 \frac{1}{\beta}
@@ -662,9 +662,9 @@ V_{i,L}^{c,t}
 \sum_{k\in\mathcal{L}_i^{c,t}}
 \exp\left(\beta\widehat{S}_{ik}^{c,t}\right)
 \right)-e_L,
-$$
+```
 
-$$
+```math
 V_{i,G}^{c,t}
 =
 \frac{1}{\beta}
@@ -674,7 +674,7 @@ V_{i,G}^{c,t}
 \right)-e_G,
 \qquad
 V_i^{c,t}=\max\left\{V_{i,L}^{c,t},V_{i,G}^{c,t}\right\}.
-$$
+```
 
 If either candidate set is empty, its opportunity value is unavailable and the
 available set determines the comparison. If both sets are empty, the current
@@ -704,14 +704,14 @@ candidate sets.
 The higher-valued adjustment mode determines the candidate pool used for
 partner selection.
 
-$$
+```math
 \mathcal{C}_i^{c,t}
 =
 \begin{cases}
 \mathcal{L}_i^{c,t}, & V_{i,L}^{c,t}\geq V_{i,G}^{c,t},\\
 \mathcal{G}_i^{c,t}, & V_{i,G}^{c,t}>V_{i,L}^{c,t}.
 \end{cases}
-$$
+```
 
 Global adjustment carries a higher switching cost than local adjustment.
 The benchmark values are $e_L=0.10$ and $e_G=0.20$.
@@ -727,52 +727,52 @@ but the highest-scoring alternative is not chosen with certainty.
 The parameter $\beta$ controls choice sensitivity. Its benchmark value is
 $\beta=4$.
 
-$$
+```math
 P_{ik}^{c,t}
 =
 \frac{\exp\left(\beta\widehat{S}_{ik}^{c,t}\right)}
 {\sum_{m\in\mathcal{C}_i^{c,t}}
 \exp\left(\beta\widehat{S}_{im}^{c,t}\right)}.
-$$
+```
 
 ### 7.6 Replacement
 
 Switching is implemented as **one-for-one relationship replacement**.
 
-If exporter (i) replaces importer (j) with importer (k):
+If exporter $i$ replaces importer $j$ with importer $k$:
 
--   the old link (i `\rightarrow `{=tex}j) is dissolved;
--   the new link (i `\rightarrow `{=tex}k) is created; and
+-   the old link $i\rightarrow j$ is dissolved;
+-   the new link $i\rightarrow k$ is created; and
 -   the number of outgoing links is preserved.
 
 All replacements decided during a period are applied synchronously.
 
-$$
+```math
 A_{ij}^{c,t+1}=0,
 \qquad
 A_{ik}^{c,t+1}=1.
-$$
+```
 
 ### 7.7 Initial volume of replacement relationships
 
 A new relationship initially preserves the realised volume of the relationship
 it replaces:
 
-$$
+```math
 W_{ik}^{c,0}=W_{ij}^{c,t}.
-$$
+```
 
 Its destination volume depends on the difference between the Market Potential
 of the new and replaced importers:
 
-$$
+```math
 W_{ik}^{c,*}
 =
 W_{ij}^{c,t}
 \left[
 1+\left(\widehat{w}_k^{c,t}-\widehat{w}_j^{c,t}\right)
 \right].
-$$
+```
 
 The destination volume is higher, unchanged, or lower when the new importer's
 Market Potential is respectively higher than, equal to, or lower than that of
@@ -788,21 +788,21 @@ volume is therefore non-negative.
 New replacement relationships enter the new network at **relationship
 age zero**.
 
-Relationship age is distinct from simulation time: the simulation can
-start at (t=1) while a relationship created during any (t
-`\rightarrow `{=tex}t+1) transition starts with age (0).
+Relationship age is distinct from simulation time: the simulation can start
+at $t=1$, while a relationship created during any $t\rightarrow t+1$
+transition starts with age $a=0$.
 
 If a replacement relationship survives, its trade volume adjusts linearly
 from its initial volume towards its destination volume:
 
-$$
+```math
 W_{ik}^{c}(a)
 =
 W_{ik}^{c,0}
 +
 \min\left(\frac{a}{H},1\right)
 \left(W_{ik}^{c,*}-W_{ik}^{c,0}\right).
-$$
+```
 
 The benchmark adjustment horizon is $H=5$ years.
 
@@ -848,12 +848,12 @@ intensity.
 Aggregate environmental risk is obtained by summing exposure across
 active relationships and commodity layers.
 
-$$
+```math
 R_t
 =
 \sum_{c\in C}\sum_{i=1}^{N}\sum_{j=1}^{N}
 W_{ij}^{c,t}\delta_{ic}.
-$$
+```
 
 The resulting quantity should be interpreted as a **relative embodied
 deforestation-risk exposure measure**, not as a forecast of physical
@@ -864,7 +864,7 @@ hectares deforested.
 The model also records a network/exporter fitness measure representing
 the attractiveness/quality of the realized network configuration.
 
-$$
+```math
 F_i^{c,t}
 =
 \sum_{j:A_{ij}^{c,t}=1}w_{ij}^{c,t}S_{ij}^{c,t},
@@ -872,7 +872,7 @@ F_i^{c,t}
 F_t
 =
 \sum_{c\in C}\sum_{i=1}^{N}F_i^{c,t}.
-$$
+```
 
 
 ------------------------------------------------------------------------
